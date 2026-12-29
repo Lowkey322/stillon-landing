@@ -219,7 +219,22 @@ void main(){
 
   /* things every visitor gets, motion or not */
   $('.band__track').innerHTML = '<span>Grid off · Lights on · </span>'.repeat(2);
-  $$('.kit').forEach((k) => $('.kit__btn', k).addEventListener('click', () => pickKit(k.dataset.kit, k.dataset.bill)));
+  $$('.kit').forEach((k) => {
+    $('.kit__btn', k).addEventListener('click', (e) => { e.stopPropagation(); pickKit(k.dataset.kit, k.dataset.bill); });
+    k.addEventListener('click', () => { const b = +k.dataset.bill, rng = $('#c-range'); rng.value = b; rng.dispatchEvent(new Event('input')); });
+  });
+  /* the kit your bill picks is lit; the others stay dim */
+  let pickIdx = 0, kitsSeen = RM;
+  const kr = $$('.kit').map((k) => ({ k, r: +k.dataset.r, o: { v: 0 } }));
+  function lightKits() {
+    $('.kits__list').classList.toggle('has-pick', kitsSeen);
+    kr.forEach(({ k, r, o }, i) => {
+      const on = i === pickIdx; k.classList.toggle('is-pick', on && kitsSeen);
+      const v = !kitsSeen ? 0 : on ? r + 18 : r * 0.45;
+      const set = () => $('.kit__lit', k).style.setProperty('--kr', o.v);
+      if (RM) { o.v = v; set(); } else gsap.to(o, { v, duration: 1.4, ease: 'expo.out', onUpdate: set, overwrite: true });
+    });
+  }
   if (!FINE) $('.hint__t').textContent = 'Drag to switch on';
 
   if (RM) { headerInit(); calcInit(); formInit(); footerInit(); return; }
@@ -253,9 +268,7 @@ void main(){
   const D = dist() / innerHeight * 1.1, O = D + 0.55, H = O + 1.45;   // label times, in screen heights
   const scene = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: '.how', start: 'top top', end: () => '+=' + (dist() * 1.1 + VH() * (H + 1 - D)), pin: '.how__pin', scrub: 0.7, invalidateOnRefresh: true, anticipatePin: 1,
-      onUpdate: () => {
+    onUpdate: () => {
         const t = scene.time(), sl = scene.labels;
         bar.style.transform = `scaleX(${cl(t / sl.held)})`;
         curN.textContent = '0' + (Math.min(2, Math.round(cl(t / sl.slid) * 2)) + 1);
@@ -263,8 +276,8 @@ void main(){
         oc.textContent = o < 0.18 ? '17:59' : '18:00';
         os.textContent = o < 0.18 ? 'GRID ON' : o < 0.62 ? 'GRID OFF' : 'BATTERY ON';
         om.textContent = String(Math.round(cl((o - 0.34) / 0.24) * 20)).padStart(2, '0');
-      }
-    }
+    },
+    scrollTrigger: { trigger: '.how', start: 'top top', end: () => '+=' + (dist() * 1.1 + VH() * (H + 1 - D)), pin: '.how__pin', scrub: 0.7, invalidateOnRefresh: true, anticipatePin: 1 }
   });
   scene.to(track, { x: () => -dist(), duration: D }, 0).addLabel('slid', D)
     .set(out, { visibility: 'visible' }, D)
@@ -297,20 +310,18 @@ void main(){
   gsap.fromTo('.kits', { clipPath: 'ellipse(30% 0% at 50% 100%)' }, { clipPath: 'ellipse(160% 150% at 50% 100%)', ease: 'none', scrollTrigger: { trigger: '.kits', start: 'top bottom', end: 'top top', scrub: true } });
   gsap.from('.kits__hd p', { x: 80, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.kits', start: 'top 60%', end: 'top top', scrub: true } });
   gsap.from('.kit', { y: 160, rotateX: -30, opacity: 0, duration: 1.3, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.kits__list', start: 'top 88%' } });
-  $$('.kit').forEach((k, i) => {
-    const r = +k.dataset.r, pic = $('.kit__lit', k), o = { v: 0 };
-    const set = () => pic.style.setProperty('--kr', o.v);
-    gsap.to(o, { v: r, duration: 2, delay: 0.3 + i * 0.18, ease: 'expo.out', onUpdate: set, scrollTrigger: { trigger: '.kits__list', start: 'top 75%' } });
-    k.addEventListener('pointerenter', () => gsap.to(o, { v: r + 14, duration: 0.8, ease: 'expo.out', onUpdate: set }));
-    k.addEventListener('pointerleave', () => { gsap.to(o, { v: r, duration: 0.8, ease: 'expo.out', onUpdate: set }); gsap.to(k, { rotateY: 0, rotateX: 0, duration: 0.8, ease: 'expo.out' }); });
+  $$('.kit').forEach((k) => {
     if (FINE) k.addEventListener('pointermove', (e) => { const b = k.getBoundingClientRect(); gsap.to(k, { rotateY: ((e.clientX - b.left) / b.width - 0.5) * 8, rotateX: -((e.clientY - b.top) / b.height - 0.5) * 6, duration: 0.6, ease: 'power3' }); });
+    k.addEventListener('pointerleave', () => gsap.to(k, { rotateY: 0, rotateX: 0, duration: 0.8, ease: 'expo.out' }));
   });
+  ScrollTrigger.create({ trigger: '.kits__list', start: 'top 75%', once: true, onEnter: () => { kitsSeen = true; lightKits(); } });
 
-  /* ---------- calculator: dark floods down, the sentence types itself ---------- */
-  gsap.fromTo('.calc', { clipPath: 'ellipse(30% 0% at 50% 0%)' }, { clipPath: 'ellipse(170% 150% at 50% 0%)', ease: 'none', scrollTrigger: { trigger: '.calc', start: 'top bottom', end: 'top 5%', scrub: true } });
-  gsap.from('.calc__sent > *', { y: 90, opacity: 0, skewY: 6, duration: 1, stagger: 0.09, ease: 'expo.out', scrollTrigger: { trigger: '.calc', start: 'top 45%' } });
-  gsap.from('.calc__range, .calc__hint', { scaleX: 0, transformOrigin: 'left', opacity: 0, duration: 1.2, ease: 'expo.inOut', scrollTrigger: { trigger: '.calc', start: 'top 35%' } });
-  gsap.fromTo('.calc__pay', { scale: 0.7, transformOrigin: '0 100%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.calc__out', start: 'top bottom', end: 'top 40%', scrub: true } });
+  /* ---------- calculator inside kits: the sentence builds itself, the number grows ---------- */
+  gsap.from('.calc__sent > *', { y: 90, opacity: 0, skewY: 6, duration: 1, stagger: 0.09, ease: 'expo.out', scrollTrigger: { trigger: '.calc', start: 'top 80%' } });
+  gsap.from('.calc__range, .calc__hint', { scaleX: 0, transformOrigin: 'left', opacity: 0, duration: 1.2, ease: 'expo.inOut', scrollTrigger: { trigger: '.calc', start: 'top 75%' } });
+  gsap.fromTo('.calc__pay', { scale: 0.6, transformOrigin: '0 100%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.calc', start: 'top 90%', end: 'top 30%', scrub: true } });
+  /* ---------- light → dark: the night floods back for trust ---------- */
+  gsap.fromTo('.dark', { clipPath: 'ellipse(30% 0% at 50% 0%)' }, { clipPath: 'ellipse(170% 150% at 50% 0%)', ease: 'none', scrollTrigger: { trigger: '.dark', start: 'top bottom', end: 'top 5%', scrub: true } });
 
   /* ---------- headings: masked rise, each with its own ease ---------- */
   document.fonts.ready.then(() => {
@@ -397,12 +408,15 @@ void main(){
       seg.setAttribute('x1', out.x1); seg.setAttribute('x2', Math.max(out.x1 + 1, out.x2));
     };
     let lastKit = -1;
+    pickIdx = 0;
     const run = (bill) => {
       const ki = bill <= 2500 ? 0 : bill <= 5000 ? 1 : 2, kit = kits[ki], r = reg.value;
+      if (pickIdx !== ki && MOB()) { const c = $$('.kit')[ki]; c.parentElement.scrollTo({ left: c.offsetLeft - 20, behavior: 'smooth' }); }
+      pickIdx = ki; lightKits();
       const save = Math.min(bill * 12, kit.kw * (r ? (WEAK.includes(r) ? 1000 : 1150) : 1100) * 4.32);
       const y1 = Math.round(kit.lo * 1000 / save), y2 = Math.round(kit.hi * 1000 / save);
       const go = () => gsap.to(out, { a: y1, b: y2, s: save, x1: Math.min(25, y1) / 25 * 1000, x2: Math.min(25, y2) / 25 * 1000, duration: RM ? 0 : armed ? 0.7 : 2.2, ease: armed ? 'expo.out' : 'expo.inOut', onUpdate: draw });
-      if (armed) go(); else ScrollTrigger.create({ trigger: '.calc__out', start: 'top 75%', once: true, onEnter: () => { go(); armed = true; } });
+      if (armed) go(); else ScrollTrigger.create({ trigger: '.calc', start: 'top 70%', once: true, onEnter: () => { go(); armed = true; } });
       clearTimeout(liveT); liveT = setTimeout(() => { live.textContent = `Pays back in ${y1 === y2 ? y1 : y1 + ' to ' + y2} years with the ${kit.n} kit, up to ${fmt(Math.round(save / 100) * 100)} UAH a year off your bills.`; }, 700);
       if (ki !== lastKit) {
         lastKit = ki;

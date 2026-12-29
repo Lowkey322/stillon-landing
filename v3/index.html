@@ -95,7 +95,7 @@
       <div class="out__cut" aria-hidden="true"></div>
       <div class="out__ui">
         <p class="mono out__clock" aria-hidden="true"><span class="out__hh">17:59</span><span class="out__state">GRID ON</span></p>
-        <h2 id="h-out" class="display out__h"><span class="out__h1">18:00. Outage.</span><span class="out__h2">Still on.</span></h2>
+        <h2 id="h-out" class="display out__h"><span class="out__h1">18:00. Outage.</span><span class="out__h2">StillOn.</span></h2>
         <p class="out__ms mono" aria-hidden="true"><b class="out__msn">00</b> ms</p>
         <p class="out__p">The battery takes over in under 20&nbsp;ms. The fridge, the router and the boiler keep running.</p>
       </div>
@@ -104,53 +104,16 @@
   </div>
 </section>
 
-<!-- 3 · KITS -->
+<!-- 3 · KITS + CALCULATOR: the bill picks and lights the kit -->
 <section class="kits" id="kits" tabindex="-1" aria-labelledby="h-kits">
   <div class="kits__in">
     <header class="kits__hd">
       <h2 id="h-kits" class="display">Pick by your&nbsp;bill.</h2>
       <p>Installed, with design and service. Exact price after the site visit.</p>
     </header>
-    <ul class="kits__list" role="list">
-      <li class="kit" data-r="34" data-bill="2000" data-kit="Balance">
-        <div class="kit__pic" aria-hidden="true"><img src="assets/hero-dark-m.webp" alt="" loading="lazy"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" loading="lazy"></div>
-        <div class="kit__bd">
-          <h3 class="kit__n">Balance</h3>
-          <p class="kit__spec mono">5 kW · 10 panels · 5–10 kWh</p>
-          <p class="kit__price"><b>180–230k</b> UAH</p>
-          <dl class="kit__dl"><div><dt>Bill</dt><dd>up to 2,500 UAH</dd></div><div><dt>Pays back</dt><dd>~8–10 yrs at 2,000</dd></div></dl>
-          <a class="btn btn--fil kit__btn" href="#visit">Book a site visit</a>
-        </div>
-      </li>
-      <li class="kit kit--mid" data-r="58" data-bill="4000" data-kit="Autonomy">
-        <div class="kit__pic" aria-hidden="true"><img src="assets/hero-dark-m.webp" alt="" loading="lazy"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" loading="lazy"></div>
-        <div class="kit__bd">
-          <h3 class="kit__n">Autonomy</h3>
-          <p class="kit__spec mono">10 kW · 20 panels · 10–15 kWh</p>
-          <p class="kit__price"><b>380–520k</b> UAH</p>
-          <dl class="kit__dl"><div><dt>Bill</dt><dd>2,500–5,000 UAH</dd></div><div><dt>Pays back</dt><dd>~8–11 yrs at 4,000</dd></div></dl>
-          <a class="btn btn--fil kit__btn" href="#visit">Book a site visit</a>
-        </div>
-      </li>
-      <li class="kit" data-r="86" data-bill="6500" data-kit="Max">
-        <div class="kit__pic" aria-hidden="true"><img src="assets/hero-dark-m.webp" alt="" loading="lazy"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" loading="lazy"></div>
-        <div class="kit__bd">
-          <h3 class="kit__n">Max</h3>
-          <p class="kit__spec mono">15 kW · 30 panels · 15–20 kWh</p>
-          <p class="kit__price"><b>540–650k</b> UAH</p>
-          <dl class="kit__dl"><div><dt>Bill</dt><dd>over 5,000 UAH</dd></div><div><dt>Pays back</dt><dd>~8–9 yrs at 6,500</dd></div></dl>
-          <a class="btn btn--fil kit__btn" href="#visit">Book a site visit</a>
-        </div>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<!-- 4 · CALCULATOR -->
-<div class="flood flood--l">
-<section class="calc" id="calc" tabindex="-1" aria-labelledby="h-calc">
-  <h2 id="h-calc" class="sr">Savings calculator</h2>
-  <form class="calc__q" onsubmit="return false" aria-describedby="calc-note">
+    <div class="calc" id="calc" tabindex="-1">
+      <h3 class="sr">Savings calculator</h3>
+      <form class="calc__q" onsubmit="return false" aria-describedby="calc-note">
     <p class="calc__sent">
       <span>I pay</span>
       <label class="fld fld--num"><span class="sr">Monthly power bill, UAH</span><input id="c-bill" type="text" inputmode="numeric" value="2,400" autocomplete="off" aria-describedby="c-bill-hint"></label>
@@ -166,23 +129,59 @@
     </div>
     <p id="c-bill-hint" class="calc__hint mono">Drag or type your bill · UAH</p>
   </form>
-  <div class="calc__out">
-    <p class="sr" id="calc-live" aria-live="polite"></p>
-    <p class="calc__big"><b class="calc__pay display">8–10</b><span>years to pay back</span></p>
-    <p class="calc__kit mono">StillOn <b class="calc__kn">Balance</b> · <span class="calc__ks">5 kW</span></p>
-    <svg class="calc__ruler" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="0" y1="30" x2="1000" y2="30" class="r-base"/>
-      <line class="r-seg" x1="320" y1="30" x2="400" y2="30"/>
-    </svg>
-    <div class="calc__ticks mono" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25 yrs</span></div>
-    <p class="calc__save">Up to <b class="calc__sv">23,800</b> UAH a year off your bills, less in winter.</p>
-    <a class="btn btn--fil btn--lg" href="#visit">Book a site visit</a>
-    <p id="calc-note" class="calc__note">Estimate at 4.32 UAH/kWh and 2026 market prices, without selling surplus.</p>
+      <div class="calc__res">
+        <p class="calc__big"><b class="calc__pay display">8–10</b><span>years to pay back</span></p>
+        <p class="calc__save">Up to <b class="calc__sv">23,800</b> UAH a year off your bills, less in winter.</p>
+      </div>
+    </div>
+    <ul class="kits__list" role="list">
+      <li class="kit" data-r="34" data-bill="2000" data-kit="Balance">
+        <div class="kit__pic" aria-hidden="true"><span class="kit__tag">Your bill</span><img src="assets/hero-dark-m.webp" alt="" loading="lazy"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" loading="lazy"></div>
+        <div class="kit__bd">
+          <h3 class="kit__n">Balance</h3>
+          <p class="kit__spec mono">5 kW · 10 panels · 5–10 kWh</p>
+          <p class="kit__price"><b>180–230k</b> UAH</p>
+          <dl class="kit__dl"><div><dt>Bill</dt><dd>up to 2,500 UAH</dd></div><div><dt>Pays back</dt><dd>~8–10 yrs at 2,000</dd></div></dl>
+          <a class="btn btn--fil kit__btn" href="#visit">Book a site visit</a>
+        </div>
+      </li>
+      <li class="kit kit--mid" data-r="58" data-bill="4000" data-kit="Autonomy">
+        <div class="kit__pic" aria-hidden="true"><span class="kit__tag">Your bill</span><img src="assets/hero-dark-m.webp" alt="" loading="lazy"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" loading="lazy"></div>
+        <div class="kit__bd">
+          <h3 class="kit__n">Autonomy</h3>
+          <p class="kit__spec mono">10 kW · 20 panels · 10–15 kWh</p>
+          <p class="kit__price"><b>380–520k</b> UAH</p>
+          <dl class="kit__dl"><div><dt>Bill</dt><dd>2,500–5,000 UAH</dd></div><div><dt>Pays back</dt><dd>~8–11 yrs at 4,000</dd></div></dl>
+          <a class="btn btn--fil kit__btn" href="#visit">Book a site visit</a>
+        </div>
+      </li>
+      <li class="kit" data-r="86" data-bill="6500" data-kit="Max">
+        <div class="kit__pic" aria-hidden="true"><span class="kit__tag">Your bill</span><img src="assets/hero-dark-m.webp" alt="" loading="lazy"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" loading="lazy"></div>
+        <div class="kit__bd">
+          <h3 class="kit__n">Max</h3>
+          <p class="kit__spec mono">15 kW · 30 panels · 15–20 kWh</p>
+          <p class="kit__price"><b>540–650k</b> UAH</p>
+          <dl class="kit__dl"><div><dt>Bill</dt><dd>over 5,000 UAH</dd></div><div><dt>Pays back</dt><dd>~8–9 yrs at 6,500</dd></div></dl>
+          <a class="btn btn--fil kit__btn" href="#visit">Book a site visit</a>
+        </div>
+      </li>
+    </ul>
+    <div class="calc__foot">
+      <p class="sr" id="calc-live" aria-live="polite"></p>
+      <p class="calc__kit mono">Your kit · <b class="calc__kn">Balance</b> · <span class="calc__ks">5 kW</span></p>
+      <svg class="calc__ruler" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="30" x2="1000" y2="30" class="r-base"/>
+        <line class="r-seg" x1="320" y1="30" x2="400" y2="30"/>
+      </svg>
+      <div class="calc__ticks mono" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25 yrs</span></div>
+      <p id="calc-note" class="calc__note">Estimate at 4.32 UAH/kWh and 2026 market prices, without selling surplus.</p>
+    </div>
   </div>
 </section>
 
-</div>
-
+<!-- 4 · CALCULATOR -->
+<div class="flood flood--l flood--t">
+<div class="dark">
 <div class="band" aria-hidden="true"><div class="band__track display"></div></div>
 
 <!-- 5 · TRUST -->
@@ -215,6 +214,9 @@
     </figure>
   </div>
 </section>
+
+</div>
+</div>
 
 <!-- 6 · FORM -->
 <section class="visit" id="visit" tabindex="-1" aria-labelledby="h-visit">
