@@ -27,13 +27,13 @@
   const goTo = (target) => {
     const el = typeof target === 'string' ? $(target) : target;
     if (!el) return;
-    if (lenis) lenis.scrollTo(el, { duration: 1.6, easing: (x) => 1 - Math.pow(1 - x, 4) });
-    else el.scrollIntoView();
+    const land = () => el.focus({ preventScroll: true });
+    if (lenis) lenis.scrollTo(el, { duration: 1.6, easing: (x) => 1 - Math.pow(1 - x, 4), onComplete: land });
+    else { el.scrollIntoView(); land(); }
   };
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
     const id = a.getAttribute('href'); if (id.length < 2) return;
     e.preventDefault(); goTo(id);
-    if (id === '#visit') setTimeout(() => $('#f-reg').focus({ preventScroll: true }), 1700);
   }));
 
   /* ---------- custom cursor ---------- */
@@ -69,6 +69,11 @@
   hero.addEventListener('touchmove', (e) => { const t = e.touches[0], r = hero.getBoundingClientRect(); markUser((t.clientX - r.left) / r.width, (t.clientY - r.top) / r.height); }, { passive: true });
   new IntersectionObserver(([en]) => { blob.vis = en.isIntersecting; }).observe(hero);
 
+  const batEl = $('.hud__bat'); let bat = 100, batShown = 100;
+  function batTick(vel, now) {
+    bat = !blob.auto && vel > 0.002 ? Math.max(80, bat - vel * 30) : Math.min(100, bat + 0.06);
+    const v = Math.round(bat); if (v !== batShown) { batShown = v; batEl.textContent = v; }
+  }
   function autopilot(now) {
     // a slow lap across the windows of the lit house; starts with a left-to-right sweep
     const t = (now - blob.t0) / 1000;
@@ -151,6 +156,7 @@ void main(){
       const base = MOB() ? 0.2 : 0.17;
       blob.tr = cl(base + vel * 2.2, 0, 0.32);
       blob.r += (blob.tr - blob.r) * 0.08;
+      batTick(vel, now);
       const A = W / H;
       // trail
       const s = fbo[ping], d = fbo[1 - ping];
@@ -211,95 +217,115 @@ void main(){
       .add(() => pre.remove());
   }
 
-  if (RM) { headerInit(); calcInit(); formInit(); footerInit(); outageStatic(); return; }
+  /* things every visitor gets, motion or not */
+  $('.band__track').innerHTML = '<span>Grid off · Lights on · </span>'.repeat(2);
+  $$('.kit').forEach((k) => $('.kit__btn', k).addEventListener('click', () => pickKit(k.dataset.kit, k.dataset.bill)));
+  if (!FINE) $('.hint__t').textContent = 'Drag to switch on';
 
-  /* ---------- hero → how: zoom through the lit window ---------- */
-  gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: '+=95%', scrub: 0.6, pin: true, anticipatePin: 1 } })
-    .to(blob, { flood: 1, duration: 0.5, ease: 'power2.in' }, 0)
-    .to(blob, { zoom: 2.8, duration: 1, ease: 'power3.in' }, 0.15)
-    .to('.hero__stage', { scale: document.body.classList.contains('no-gl') ? 2.6 : 1, duration: 1, ease: 'power3.in' }, 0.15)
-    .to('.hero__copy', { yPercent: -40, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0)
-    .to('.hud, .hint', { opacity: 0, duration: 0.2 }, 0)
-    .to('.hero__stage', { opacity: 0, duration: 0.25 }, 0.8);
+  if (RM) { headerInit(); calcInit(); formInit(); footerInit(); return; }
+  document.documentElement.classList.add('motion');
 
-  /* ---------- how it works: horizontal slides ---------- */
+  /* ---------- hero: zoom through the lit window while How slides over it ---------- */
+  gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: '+=100%', scrub: 0.6, pin: true, pinSpacing: false } })
+    .to(blob, { flood: 1, duration: 0.45, ease: 'power2.in' }, 0)
+    .to(blob, { zoom: 2.6, duration: 1, ease: 'power2.in' }, 0.1)
+    .to('.hero__stage', { scale: document.body.classList.contains('no-gl') ? 2.4 : 1, duration: 1, ease: 'power2.in' }, 0.1)
+    .to('.hero__copy', { yPercent: -60, opacity: 0, duration: 0.45, ease: 'power2.in' }, 0)
+    .to('.hud, .hint', { opacity: 0, duration: 0.2 }, 0);
+  // the How sheet rises over the street with a curved edge, the first photo opens with it
+  gsap.fromTo('.how', { clipPath: 'inset(12% 4% 0% 4% round 48px 48px 0 0)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px 0px 0 0)', ease: 'none', scrollTrigger: { trigger: '.how', start: 'top bottom', end: 'top top', scrub: true } });
+  gsap.fromTo('.how__s[data-i="0"] .how__ph', { clipPath: 'inset(45% 30% 45% 30%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out', scrollTrigger: { trigger: '.how', start: 'top 80%', end: 'top top', scrub: true } });
+  gsap.from('.how__s[data-i="0"] .how__p', { y: 60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.how', start: 'top 40%', end: 'top top', scrub: true } });
+  gsap.from('.how__s[data-i="0"] .how__w', { yPercent: 70, ease: 'none', scrollTrigger: { trigger: '.how', start: 'top 70%', end: 'top top', scrub: true } });
+
+  /* ---------- one long shot: three slides sideways → the third photo opens → the outage ---------- */
   const track = $('.how__track'), panels = $$('.how__s'), bar = $('.how__bar i'), curN = $('.how__cur');
-  const hTween = gsap.to(track, {
-    x: () => -(track.scrollWidth - innerWidth), ease: 'none',
-    scrollTrigger: {
-      trigger: '.how', start: 'top top', end: () => '+=' + (track.scrollWidth - innerWidth) * 1.15, pin: '.how__pin', scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1,
-      onUpdate: (s) => { bar.style.transform = `scaleX(${s.progress})`; curN.textContent = '0' + (Math.min(2, Math.round(s.progress * 2)) + 1); }
-    }
-  });
-  panels.forEach((p, i) => {
-    const img = $('img', p), ph = $('.how__ph', p), w = $('.how__w', p), txt = $('.how__p', p);
-    gsap.fromTo(img, { xPercent: -7 }, { xPercent: 7, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: hTween, start: 'left right', end: 'right left', scrub: true } });
-    gsap.fromTo(w, { xPercent: 35 }, { xPercent: -25, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: hTween, start: 'left right', end: 'right left', scrub: true } });
-    if (i > 0) {
-      gsap.fromTo(ph, { clipPath: 'inset(8% 0% 8% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out', scrollTrigger: { trigger: p, containerAnimation: hTween, start: 'left 95%', end: 'left 25%', scrub: true } });
-      gsap.from(txt, { y: 60, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: p, containerAnimation: hTween, start: 'left 70%', end: 'left 30%', scrub: true } });
-    } else {
-      gsap.from(ph, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.how', start: 'top 60%' } });
-      gsap.from(txt, { y: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.how', start: 'top 50%' } });
-    }
-  });
-
-  /* ---------- outage: one cut to black, the battery answers ---------- */
+  const out = $('.out'), ph3 = $('.how__s[data-i="2"] .how__ph');
+  const dist = () => track.scrollWidth - innerWidth;
+  const VH = () => innerHeight;
   const oc = $('.out__hh'), os = $('.out__state'), om = $('.out__msn');
-  gsap.set('.out__h1, .out__h2, .out__p', { yPercent: 0, opacity: 0 });
-  gsap.timeline({
+  // where the third photo sits once the track has arrived: the outage frame starts clipped to it
+  const ins = () => {
+    const pin = $('.how__pin').getBoundingClientRect(), p3 = $('.how__s[data-i="2"]').getBoundingClientRect(), r = ph3.getBoundingClientRect();
+    const left = r.left - p3.left, top = r.top - pin.top;
+    return `inset(${top}px ${innerWidth - left - r.width}px ${pin.height - top - r.height}px ${left}px)`;
+  };
+  const D = dist() / innerHeight * 1.1, O = D + 0.55, H = O + 1.45;   // label times, in screen heights
+  const scene = gsap.timeline({
+    defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: '.out', start: 'top top', end: '+=190%', pin: '.out__pin', scrub: 0.5, anticipatePin: 1,
-      onUpdate: (s) => {
-        const p = s.progress;
-        oc.textContent = p < 0.2 ? '17:59' : '18:00';
-        os.textContent = p < 0.2 ? 'GRID ON' : p < 0.62 ? 'GRID OFF' : 'BATTERY ON';
-        om.textContent = String(Math.round(cl((p - 0.36) / 0.24) * 20)).padStart(2, '0');
+      trigger: '.how', start: 'top top', end: () => '+=' + (dist() * 1.1 + VH() * (H + 1 - D)), pin: '.how__pin', scrub: 0.7, invalidateOnRefresh: true, anticipatePin: 1,
+      onUpdate: () => {
+        const t = scene.time(), sl = scene.labels;
+        bar.style.transform = `scaleX(${cl(t / sl.held)})`;
+        curN.textContent = '0' + (Math.min(2, Math.round(cl(t / sl.slid) * 2)) + 1);
+        const o = cl((t - sl.open) / (sl.held - sl.open));               // 0..1 inside the outage
+        oc.textContent = o < 0.18 ? '17:59' : '18:00';
+        os.textContent = o < 0.18 ? 'GRID ON' : o < 0.62 ? 'GRID OFF' : 'BATTERY ON';
+        om.textContent = String(Math.round(cl((o - 0.34) / 0.24) * 20)).padStart(2, '0');
       }
     }
-  })
-    .fromTo('.out__img--lit', { scale: 1.12 }, { scale: 1, duration: 1, ease: 'none' }, 0)
-    .to('.out__cut', { opacity: 1, duration: 0.012, ease: 'none' }, 0.2)
-    .set('.out__img--dark', { opacity: 1 }, 0.212)
-    .to('.out__cut', { opacity: 0, duration: 0.05, ease: 'none' }, 0.225)
-    .fromTo('.out__h1', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.1, ease: 'power3.out' }, 0.25)
-    .fromTo('.out__ms', { opacity: 0.25 }, { opacity: 1, duration: 0.05 }, 0.34)
-    .to('.out__img--dark', { opacity: 0, duration: 0.06, ease: 'power1.in' }, 0.62)
-    .to('.out__h1', { yPercent: -60, opacity: 0, duration: 0.06 }, 0.6)
-    .fromTo('.out__h2', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.1, ease: 'power3.out' }, 0.64)
-    .fromTo('.out__p', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.1 }, 0.72)
-    .to({}, { duration: 0.18 });
+  });
+  scene.to(track, { x: () => -dist(), duration: D }, 0).addLabel('slid', D)
+    .set(out, { visibility: 'visible' }, D)
+    .fromTo(out, { clipPath: ins }, { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.55, ease: 'power2.inOut', immediateRender: false }, D)
+    .fromTo('.out__img--lit', { scale: 1.18 }, { scale: 1, duration: H + 1 - D }, D)
+    .addLabel('open', O)
+    .to('.out__cut', { opacity: 1, duration: 0.02 }, O + 0.2)
+    .set('.out__img--dark', { opacity: 1 }, O + 0.22)
+    .to('.out__cut', { opacity: 0, duration: 0.08 }, O + 0.23)
+    .fromTo('.out__h1', { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.16, ease: 'power3.out' }, O + 0.24)
+    .to('.out__h1', { yPercent: -70, opacity: 0, duration: 0.1 }, O + 0.88)
+    .to('.out__img--dark', { opacity: 0, duration: 0.1, ease: 'power1.in' }, O + 0.88)
+    .fromTo('.out__h2', { yPercent: 70, opacity: 0, scale: 0.92 }, { yPercent: 0, opacity: 1, scale: 1, duration: 0.18, ease: 'power3.out' }, O + 0.98)
+    .fromTo('.out__p', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.12 }, O + 1.04)
+    .addLabel('held', H)
+    .to({}, { duration: 1 }, H);                                       // the light sheet of Kits rises over this frame
+  panels.forEach((p, i) => {
+    const img = $('img', p), ph = $('.how__ph', p), w = $('.how__w', p), txt = $('.how__p', p);
+    const ca = (o) => ({ trigger: p, containerAnimation: scene, scrub: true, ...o });
+    gsap.fromTo(img, { xPercent: -7 }, { xPercent: 7, ease: 'none', scrollTrigger: ca({ start: 'left right', end: 'right left' }) });
+    gsap.fromTo(w, { xPercent: 35 }, { xPercent: -25, ease: 'none', scrollTrigger: ca({ start: 'left right', end: 'right left' }) });
+    if (i > 0) {
+      gsap.fromTo(ph, { clipPath: 'inset(8% 0% 8% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out', scrollTrigger: ca({ start: 'left right', end: 'left 45%' }) });
+      gsap.from(txt, { y: 60, opacity: 0, ease: 'power2.out', scrollTrigger: ca({ start: 'left 85%', end: 'left 40%' }) });
+      gsap.from(w, { skewX: -14, ease: 'power2.out', scrollTrigger: ca({ start: 'left right', end: 'left 20%' }) });
+    }
+  });
 
-  /* ---------- kits: Filament flood ---------- */
-  if (!MOB()) gsap.fromTo('.kits', { clipPath: 'ellipse(30% 0% at 50% 100%)' }, { clipPath: 'ellipse(160% 150% at 50% 100%)', ease: 'none', scrollTrigger: { trigger: '.kits', start: 'top bottom', end: 'top 10%', scrub: true } });
-  gsap.from('.kit', { y: 140, rotateX: -28, opacity: 0, duration: 1.3, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.kits__list', start: 'top 85%' } });
+  /* ---------- kits: a light sheet floods up over the lit room ---------- */
+  gsap.fromTo('.kits', { clipPath: 'ellipse(30% 0% at 50% 100%)' }, { clipPath: 'ellipse(160% 150% at 50% 100%)', ease: 'none', scrollTrigger: { trigger: '.kits', start: 'top bottom', end: 'top top', scrub: true } });
+  gsap.from('.kits__hd p', { x: 80, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.kits', start: 'top 60%', end: 'top top', scrub: true } });
+  gsap.from('.kit', { y: 160, rotateX: -30, opacity: 0, duration: 1.3, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.kits__list', start: 'top 88%' } });
   $$('.kit').forEach((k, i) => {
-    const r = +k.dataset.r, pic = $('.kit__lit', k);
-    const o = { v: 0 };
+    const r = +k.dataset.r, pic = $('.kit__lit', k), o = { v: 0 };
     const set = () => pic.style.setProperty('--kr', o.v);
-    gsap.to(o, { v: r, duration: 1.8, delay: 0.3 + i * 0.15, ease: 'expo.out', onUpdate: set, scrollTrigger: { trigger: '.kits__list', start: 'top 75%' } });
+    gsap.to(o, { v: r, duration: 2, delay: 0.3 + i * 0.18, ease: 'expo.out', onUpdate: set, scrollTrigger: { trigger: '.kits__list', start: 'top 75%' } });
     k.addEventListener('pointerenter', () => gsap.to(o, { v: r + 14, duration: 0.8, ease: 'expo.out', onUpdate: set }));
     k.addEventListener('pointerleave', () => { gsap.to(o, { v: r, duration: 0.8, ease: 'expo.out', onUpdate: set }); gsap.to(k, { rotateY: 0, rotateX: 0, duration: 0.8, ease: 'expo.out' }); });
     if (FINE) k.addEventListener('pointermove', (e) => { const b = k.getBoundingClientRect(); gsap.to(k, { rotateY: ((e.clientX - b.left) / b.width - 0.5) * 8, rotateX: -((e.clientY - b.top) / b.height - 0.5) * 6, duration: 0.6, ease: 'power3' }); });
-    $('.kit__btn', k).addEventListener('click', () => pickKit(k.dataset.kit, k.dataset.bill));
   });
 
-  /* ---------- headings: masked word rise ---------- */
+  /* ---------- calculator: dark floods down, the sentence types itself ---------- */
+  gsap.fromTo('.calc', { clipPath: 'ellipse(30% 0% at 50% 0%)' }, { clipPath: 'ellipse(170% 150% at 50% 0%)', ease: 'none', scrollTrigger: { trigger: '.calc', start: 'top bottom', end: 'top 5%', scrub: true } });
+  gsap.from('.calc__sent > *', { y: 90, opacity: 0, skewY: 6, duration: 1, stagger: 0.09, ease: 'expo.out', scrollTrigger: { trigger: '.calc', start: 'top 45%' } });
+  gsap.from('.calc__range, .calc__hint', { scaleX: 0, transformOrigin: 'left', opacity: 0, duration: 1.2, ease: 'expo.inOut', scrollTrigger: { trigger: '.calc', start: 'top 35%' } });
+  gsap.fromTo('.calc__pay', { scale: 0.7, transformOrigin: '0 100%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.calc__out', start: 'top bottom', end: 'top 40%', scrub: true } });
+
+  /* ---------- headings: masked rise, each with its own ease ---------- */
   document.fonts.ready.then(() => {
-    $$('.kits__hd h2, .trust__h, .visit__hd h2, .tcard h3').forEach((el) => {
+    const eases = ['expo.out', 'back.out(1.6)', 'power4.out', 'circ.out'];
+    $$('.kits__hd h2, .visit__hd h2, .tcard h3').forEach((el, i) => {
       SplitText.create(el, {
         type: 'words', mask: 'words', autoSplit: true,
-        onSplit: (s) => gsap.from(s.words, { yPercent: 110, duration: 1.1, stagger: 0.05, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 82%' } })
+        onSplit: (s) => gsap.from(s.words, { yPercent: 115, rotate: i % 2 ? 6 : -6, duration: 1.2, stagger: 0.06, ease: eases[i % 4], scrollTrigger: { trigger: el, start: 'top 85%' } })
       });
     });
     ScrollTrigger.refresh();
   });
 
   /* ---------- band: velocity marquee ---------- */
-  const bt = $('.band__track');
-  const phrase = '85% or we pay · 3 years of free service · repairs within 10 hours · ';
-  bt.innerHTML = `<span>${phrase}</span><span>${phrase}</span>`;
-  const loop = gsap.to(bt, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
+  const loop = gsap.to('.band__track', { xPercent: -50, duration: 22, ease: 'none', repeat: -1 });
   ScrollTrigger.create({
     trigger: '.band', start: 'top bottom', end: 'bottom top',
     onUpdate: (s) => { const v = s.getVelocity(); gsap.to(loop, { timeScale: (v < 0 ? -1 : 1) * (1 + Math.min(6, Math.abs(v) / 400)), duration: 0.3, overwrite: true }); gsap.to(loop, { timeScale: v < 0 ? -1 : 1, duration: 1.2, delay: 0.3 }); }
@@ -307,8 +333,10 @@ void main(){
   gsap.fromTo('.band', { rotate: -8 }, { rotate: -2, ease: 'none', scrollTrigger: { trigger: '.band', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   /* ---------- trust ---------- */
+  gsap.fromTo('.trust__h', { scale: MOB() ? 1.35 : 2.3, opacity: 0.25 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.trust', start: 'top bottom', end: 'top 15%', scrub: true } });
+  gsap.from('.trust__p', { y: 60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.trust', start: 'top 60%', end: 'top 20%', scrub: true } });
   $$('.facts b[data-n]').forEach((b) => {
-    const o = { v: 0 };
+    const o = { v: 0 }; b.textContent = '0';
     gsap.to(o, { v: +b.dataset.n, duration: 1.6, ease: 'power3.out', onUpdate: () => { b.textContent = Math.round(o.v); }, scrollTrigger: { trigger: '.facts', start: 'top 80%' } });
   });
   gsap.from('.facts li', { y: 50, opacity: 0, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.facts', start: 'top 85%' } });
@@ -318,13 +346,17 @@ void main(){
     if (all[i + 1] && !MOB()) gsap.to(c, { scale: 0.9, filter: 'brightness(.45)', ease: 'none', scrollTrigger: { trigger: all[i + 1], start: 'top bottom', end: 'top top+=96', scrub: true } });
   });
   gsap.from('.tcard--svc', { clipPath: 'inset(20% 10% 0% 10% round 24px)', ease: 'none', scrollTrigger: { trigger: '.tcard--svc', start: 'top bottom', end: 'top 30%', scrub: true } });
+  // images lean with scroll speed
+  const skewers = $$('.tcard img, .kit__pic').map((el) => gsap.quickTo(el, 'skewY', { duration: 0.5, ease: 'power3' }));
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => { const k = cl(s.getVelocity() / -320, -5, 5); skewers.forEach((q) => q(k)); } });
 
   /* ---------- form: shutter slices ---------- */
   gsap.to('.shutter i', { scaleY: 0, ease: 'power2.inOut', stagger: 0.1, scrollTrigger: { trigger: '.visit', start: 'top 90%', end: 'top 15%', scrub: true } });
-  gsap.from('.vform', { y: 120, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.vform', start: 'top 85%' } });
+  gsap.from('.vform', { y: 120, rotate: 2, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.vform', start: 'top 85%' } });
 
-  /* ---------- footer reveal ---------- */
-  gsap.from('.ftr__word', { yPercent: 40, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.ftr', start: 'top 75%' } });
+  /* ---------- footer: the street lights up for good ---------- */
+  gsap.fromTo('.ftr', { clipPath: 'ellipse(30% 0% at 50% 0%)' }, { clipPath: 'ellipse(170% 150% at 50% 0%)', ease: 'none', scrollTrigger: { trigger: '.ftr', start: 'top bottom', end: 'top 20%', scrub: true } });
+  gsap.from('.ftr__word', { yPercent: 50, ease: 'none', scrollTrigger: { trigger: '.ftr', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
   headerInit(); calcInit(); formInit(); footerInit();
 
@@ -334,6 +366,7 @@ void main(){
   const hdr = $('.hdr'), pill = $('.pill');
   ScrollTrigger.create({ start: () => innerHeight * 0.6, end: 'max', onToggle: (s) => { hdr.classList.toggle('is-solid', s.isActive); pill.classList.toggle('is-on', s.isActive); } });
   ['.kits', '.visit'].forEach((sel) => ScrollTrigger.create({ trigger: sel, start: 'top top+=40', end: 'bottom top+=40', toggleClass: { targets: hdr, className: 'is-light' } }));
+  ScrollTrigger.create({ trigger: '.visit', start: 'top 70%', end: 'bottom top', toggleClass: { targets: pill, className: 'is-off' } });
 
   }
 
@@ -354,7 +387,8 @@ void main(){
       { n: 'Autonomy', kw: 10, lo: 380, hi: 520 },
       { n: 'Max', kw: 15, lo: 540, hi: 650 }
     ];
-    const out = { a: 8, b: 10, s: 23800, x1: 320, x2: 400 };
+    const out = RM ? { a: 8, b: 10, s: 23800, x1: 320, x2: 400 } : { a: 25, b: 25, s: 0, x1: 1000, x2: 1000 };
+    const live = $('#calc-live'); let liveT = 0, armed = RM;
     const payEl = $('.calc__pay'), svEl = $('.calc__sv'), seg = $('.r-seg'), kn = $('.calc__kn'), ks = $('.calc__ks');
     const draw = () => {
       const a = Math.round(out.a), b = Math.round(out.b);
@@ -367,7 +401,9 @@ void main(){
       const ki = bill <= 2500 ? 0 : bill <= 5000 ? 1 : 2, kit = kits[ki], r = reg.value;
       const save = Math.min(bill * 12, kit.kw * (r ? (WEAK.includes(r) ? 1000 : 1150) : 1100) * 4.32);
       const y1 = Math.round(kit.lo * 1000 / save), y2 = Math.round(kit.hi * 1000 / save);
-      gsap.to(out, { a: y1, b: y2, s: save, x1: Math.min(25, y1) / 25 * 1000, x2: Math.min(25, y2) / 25 * 1000, duration: RM ? 0 : 0.7, ease: 'expo.out', onUpdate: draw });
+      const go = () => gsap.to(out, { a: y1, b: y2, s: save, x1: Math.min(25, y1) / 25 * 1000, x2: Math.min(25, y2) / 25 * 1000, duration: RM ? 0 : armed ? 0.7 : 2.2, ease: armed ? 'expo.out' : 'expo.inOut', onUpdate: draw });
+      if (armed) go(); else ScrollTrigger.create({ trigger: '.calc__out', start: 'top 75%', once: true, onEnter: () => { go(); armed = true; } });
+      clearTimeout(liveT); liveT = setTimeout(() => { live.textContent = `Pays back in ${y1 === y2 ? y1 : y1 + ' to ' + y2} years with the ${kit.n} kit, up to ${fmt(Math.round(save / 100) * 100)} UAH a year off your bills.`; }, 700);
       if (ki !== lastKit) {
         lastKit = ki;
         const swap = () => { kn.textContent = kit.n; ks.textContent = kit.kw + ' kW'; };
@@ -382,7 +418,7 @@ void main(){
     inp.addEventListener('input', () => { const n = num(); inp.value = n ? fmt(n) : ''; inp.style.width = Math.max(3.3, inp.value.length + 0.6) + 'ch'; if (n >= 100) { rng.value = cl(n, 500, 8000); run(n); } });
     inp.addEventListener('blur', () => { if (num() < 100) { inp.value = '2,400'; rng.value = 2400; run(2400); } });
     reg.addEventListener('change', () => { run(num() || 2400); const f = $('#f-reg'); if (!f.value) f.value = reg.value; });
-    run(2400);
+    draw(); run(2400);
   }
 
   function formInit() {
@@ -391,7 +427,14 @@ void main(){
     const digits = () => { let d = tel.value.replace(/\D/g, ''); if (d.startsWith('380')) d = d.slice(3); else if (d.startsWith('0')) d = d.slice(1); return d.slice(0, 9); };
     const mask = (d) => { const p = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean); return '+380' + (p.length ? ' ' + p.join(' ') : ' '); };
     tel.addEventListener('focus', () => { if (!tel.value) tel.value = '+380 '; });
-    tel.addEventListener('input', () => { tel.value = mask(digits()); });
+    tel.addEventListener('input', () => {
+      const pos = tel.selectionStart, before = tel.value.slice(0, pos).replace(/\D/g, '').replace(/^380/, '').length;
+      const atEnd = pos === tel.value.length;
+      tel.value = mask(digits());
+      if (atEnd) return;
+      let n = 0, i = 5; for (; i < tel.value.length && n < before; i++) if (/\d/.test(tel.value[i])) n++;
+      tel.setSelectionRange(i, i);
+    });
     tel.addEventListener('blur', () => { if (!digits().length) tel.value = ''; });
     const bad = (el, msg) => { const v = el.closest('.vf'); v.classList.toggle('is-bad', !!msg); el.setAttribute('aria-invalid', msg ? 'true' : 'false'); $('.vf__err', v).textContent = msg || ''; return !!msg; };
     f.addEventListener('submit', (e) => {
@@ -421,7 +464,8 @@ void main(){
   function footerInit() {
     const st = $('.ftr__stage');
     if (RM) { st.style.setProperty('--fr', 4000); return; }
-    const m = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, r: 0, tr: 200, last: 0, vis: false };
+    const m = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, r: 0, tr: 200, last: 0, vis: false, end: 0 };
+    ScrollTrigger.create({ trigger: '.ftr', start: 'top 40%', end: 'bottom bottom', scrub: true, onUpdate: (s) => { m.end = s.progress; } });
     st.addEventListener('pointermove', (e) => { const b = st.getBoundingClientRect(); m.tx = (e.clientX - b.left) / b.width; m.ty = (e.clientY - b.top) / b.height; m.last = performance.now(); m.tr = MOB() ? 160 : 280; });
     new IntersectionObserver(([en]) => { m.vis = en.isIntersecting; }).observe(st);
     gsap.ticker.add(() => {
@@ -429,7 +473,7 @@ void main(){
       const now = performance.now();
       if (now - m.last > 2500) { const t = now / 1000; m.tx = 0.5 + Math.sin(t * 0.5) * 0.36; m.ty = 0.26 + Math.sin(t * 0.9) * 0.1; m.tr = MOB() ? 120 : 210; }
       m.x += (m.tx - m.x) * 0.1; m.y += (m.ty - m.y) * 0.1; m.r += (m.tr - m.r) * 0.06;
-      st.style.setProperty('--fx', m.x * 100 + '%'); st.style.setProperty('--fy', m.y * 100 + '%'); st.style.setProperty('--fr', m.r.toFixed(1));
+      st.style.setProperty('--fx', m.x * 100 + '%'); st.style.setProperty('--fy', m.y * 100 + '%'); st.style.setProperty('--fr', (m.r + Math.pow(m.end, 2.2) * 2600).toFixed(1));
     });
   }
 })();

@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
+<script>document.documentElement.className="js"</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -43,17 +44,17 @@
   <a class="btn btn--fil" href="#visit">Book a visit</a>
 </div>
 
-<main id="main">
+<main id="main" tabindex="-1">
 
 <!-- 1 · HERO -->
-<section class="hero" id="top" aria-labelledby="h-hero">
+<section class="hero" id="top" tabindex="-1" aria-labelledby="h-hero">
   <div class="hero__stage">
     <img class="hero__img hero__img--dark" src="assets/hero-dark.webp" srcset="assets/hero-dark-m.webp 960w, assets/hero-dark.webp 1920w" sizes="100vw" alt="A street of private houses at dusk during a blackout; one house has solar panels on its roof">
     <img class="hero__img hero__img--lit" src="assets/hero-lit.webp" srcset="assets/hero-lit-m.webp 960w, assets/hero-lit.webp 1920w" sizes="100vw" alt="" aria-hidden="true">
     <canvas class="hero__gl" aria-hidden="true"></canvas>
     <div class="hero__shade"></div>
   </div>
-  <p class="hud mono" aria-hidden="true"><i class="hud__dot"></i>18:00 · GRID OFF · BAT 100%</p>
+  <p class="hud mono" aria-hidden="true"><i class="hud__dot"></i>18:00 · GRID OFF · BAT <b class="hud__bat">100</b>%</p>
   <div class="hero__copy">
     <h1 id="h-hero" class="display hero__h"><span class="ln">Grid off.</span><span class="ln ln--fil">Lights on.</span></h1>
     <p class="hero__p">Home solar stations with a battery that takes over in&nbsp;20&nbsp;ms.</p>
@@ -66,7 +67,7 @@
 </section>
 
 <!-- 2 · HOW IT WORKS: three panels slide sideways while you scroll down -->
-<section class="how" id="how" aria-labelledby="h-how">
+<section class="how" id="how" tabindex="-1" aria-labelledby="h-how">
   <h2 id="h-how" class="sr">How it works</h2>
   <div class="how__pin">
     <p class="mono how__n" aria-hidden="true"><b class="how__cur">01</b> / 03 · HOW IT WORKS</p>
@@ -87,27 +88,24 @@
         <p class="how__p"><span class="mono">03</span>By day the house runs on the sun, at night on the battery.</p>
       </article>
     </div>
+    <!-- the third slide's photo opens to full screen and the outage happens inside it -->
+    <div class="out" aria-labelledby="h-out" role="group">
+      <img class="out__img out__img--lit" src="assets/use-lit.webp" srcset="assets/use-lit-m.webp 960w, assets/use-lit.webp 1920w" sizes="100vw" alt="The same living room stays lit during the outage" loading="lazy">
+      <img class="out__img out__img--dark" src="assets/use-dark.webp" srcset="assets/use-dark-m.webp 960w, assets/use-dark.webp 1920w" sizes="100vw" alt="" aria-hidden="true" loading="lazy">
+      <div class="out__cut" aria-hidden="true"></div>
+      <div class="out__ui">
+        <p class="mono out__clock" aria-hidden="true"><span class="out__hh">17:59</span><span class="out__state">GRID ON</span></p>
+        <h2 id="h-out" class="display out__h"><span class="out__h1">18:00. Outage.</span><span class="out__h2">Still on.</span></h2>
+        <p class="out__ms mono" aria-hidden="true"><b class="out__msn">00</b> ms</p>
+        <p class="out__p">The battery takes over in under 20&nbsp;ms. The fridge, the router and the boiler keep running.</p>
+      </div>
+    </div>
     <div class="how__bar" aria-hidden="true"><i></i></div>
   </div>
 </section>
 
-<!-- 2b · OUTAGE -->
-<section class="out" aria-labelledby="h-out">
-  <div class="out__pin">
-    <img class="out__img out__img--lit" src="assets/use-lit.webp" srcset="assets/use-lit-m.webp 960w, assets/use-lit.webp 1920w" sizes="100vw" alt="The same living room stays lit during the outage" loading="lazy">
-    <img class="out__img out__img--dark" src="assets/use-dark.webp" srcset="assets/use-dark-m.webp 960w, assets/use-dark.webp 1920w" sizes="100vw" alt="" aria-hidden="true" loading="lazy">
-    <div class="out__cut" aria-hidden="true"></div>
-    <div class="out__ui">
-      <p class="mono out__clock" aria-hidden="true"><span class="out__hh">17:59</span><span class="out__state">GRID ON</span></p>
-      <h2 id="h-out" class="display out__h"><span class="out__h1">18:00. Outage.</span><span class="out__h2">Lights on.</span></h2>
-      <p class="out__ms mono" aria-hidden="true"><b class="out__msn">00</b> ms</p>
-      <p class="out__p">The battery takes over in under 20&nbsp;ms. The fridge, the router and the boiler keep running.</p>
-    </div>
-  </div>
-</section>
-
 <!-- 3 · KITS -->
-<section class="kits" id="kits" aria-labelledby="h-kits">
+<section class="kits" id="kits" tabindex="-1" aria-labelledby="h-kits">
   <div class="kits__in">
     <header class="kits__hd">
       <h2 id="h-kits" class="display">Pick by your&nbsp;bill.</h2>
@@ -120,7 +118,7 @@
           <h3 class="kit__n">Balance</h3>
           <p class="kit__spec mono">5 kW · 10 panels · 5–10 kWh</p>
           <p class="kit__price"><b>180–230k</b> UAH</p>
-          <dl class="kit__dl"><div><dt>Bill</dt><dd>up to 2,500 UAH</dd></div><div><dt>Pays back</dt><dd>~8–10 years</dd></div></dl>
+          <dl class="kit__dl"><div><dt>Bill</dt><dd>up to 2,500 UAH</dd></div><div><dt>Pays back</dt><dd>~8–10 yrs at 2,000</dd></div></dl>
           <a class="btn btn--fil kit__btn" href="#visit">Book a site visit</a>
         </div>
       </li>
@@ -130,7 +128,7 @@
           <h3 class="kit__n">Autonomy</h3>
           <p class="kit__spec mono">10 kW · 20 panels · 10–15 kWh</p>
           <p class="kit__price"><b>380–520k</b> UAH</p>
-          <dl class="kit__dl"><div><dt>Bill</dt><dd>2,500–5,000 UAH</dd></div><div><dt>Pays back</dt><dd>~8–11 years</dd></div></dl>
+          <dl class="kit__dl"><div><dt>Bill</dt><dd>2,500–5,000 UAH</dd></div><div><dt>Pays back</dt><dd>~8–11 yrs at 4,000</dd></div></dl>
           <a class="btn btn--fil kit__btn" href="#visit">Book a site visit</a>
         </div>
       </li>
@@ -140,7 +138,7 @@
           <h3 class="kit__n">Max</h3>
           <p class="kit__spec mono">15 kW · 30 panels · 15–20 kWh</p>
           <p class="kit__price"><b>540–650k</b> UAH</p>
-          <dl class="kit__dl"><div><dt>Bill</dt><dd>over 5,000 UAH</dd></div><div><dt>Pays back</dt><dd>~8–9 years</dd></div></dl>
+          <dl class="kit__dl"><div><dt>Bill</dt><dd>over 5,000 UAH</dd></div><div><dt>Pays back</dt><dd>~8–9 yrs at 6,500</dd></div></dl>
           <a class="btn btn--fil kit__btn" href="#visit">Book a site visit</a>
         </div>
       </li>
@@ -149,7 +147,8 @@
 </section>
 
 <!-- 4 · CALCULATOR -->
-<section class="calc" id="calc" aria-labelledby="h-calc">
+<div class="flood flood--l">
+<section class="calc" id="calc" tabindex="-1" aria-labelledby="h-calc">
   <h2 id="h-calc" class="sr">Savings calculator</h2>
   <form class="calc__q" onsubmit="return false" aria-describedby="calc-note">
     <p class="calc__sent">
@@ -167,7 +166,8 @@
     </div>
     <p id="c-bill-hint" class="calc__hint mono">Drag or type your bill · UAH</p>
   </form>
-  <div class="calc__out" aria-live="polite">
+  <div class="calc__out">
+    <p class="sr" id="calc-live" aria-live="polite"></p>
     <p class="calc__big"><b class="calc__pay display">8–10</b><span>years to pay back</span></p>
     <p class="calc__kit mono">StillOn <b class="calc__kn">Balance</b> · <span class="calc__ks">5 kW</span></p>
     <svg class="calc__ruler" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
@@ -175,11 +175,13 @@
       <line class="r-seg" x1="320" y1="30" x2="400" y2="30"/>
     </svg>
     <div class="calc__ticks mono" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25 yrs</span></div>
-    <p class="calc__save">Saves about <b class="calc__sv">23,800</b> UAH a year.</p>
+    <p class="calc__save">Up to <b class="calc__sv">23,800</b> UAH a year off your bills, less in winter.</p>
     <a class="btn btn--fil btn--lg" href="#visit">Book a site visit</a>
     <p id="calc-note" class="calc__note">Estimate at 4.32 UAH/kWh and 2026 market prices, without selling surplus.</p>
   </div>
 </section>
+
+</div>
 
 <div class="band" aria-hidden="true"><div class="band__track display"></div></div>
 
@@ -190,9 +192,9 @@
     <p class="trust__p">If the station makes less than 85% of the engineer’s estimate in its first year, we pay the difference.</p>
   </div>
   <ul class="facts" role="list">
-    <li><b class="display" data-n="3">0</b><span>years of free service</span></li>
-    <li><b class="display" data-n="10">0</b><span>hours to a repair</span></li>
-    <li><b class="display" data-n="2">0</b><span>weeks to install</span></li>
+    <li><b class="display" data-n="3">3</b><span>years of free service</span></li>
+    <li><b class="display" data-n="10">10</b><span>hours to a repair</span></li>
+    <li><b class="display" data-n="2">2</b><span>weeks to install</span></li>
     <li><b class="display">Loan</b><span>papers ready for your bank</span></li>
   </ul>
   <div class="trust__grid">
@@ -215,7 +217,7 @@
 </section>
 
 <!-- 6 · FORM -->
-<section class="visit" id="visit" aria-labelledby="h-visit">
+<section class="visit" id="visit" tabindex="-1" aria-labelledby="h-visit">
   <div class="shutter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="visit__in">
     <div class="visit__hd">
@@ -258,6 +260,7 @@
 </main>
 
 <!-- 7 · FOOTER -->
+<div class="flood flood--l flood--f">
 <footer class="ftr">
   <div class="ftr__stage" aria-hidden="true">
     <img class="ftr__img" src="assets/gate-dark.webp" srcset="assets/gate-dark-m.webp 960w, assets/gate-dark.webp 1920w" sizes="100vw" alt="" loading="lazy">
@@ -270,6 +273,7 @@
     <p class="mono">© 2026 · Diploma project, StillOn is a fictional company</p>
   </div>
 </footer>
+</div>
 
 <script src="js/gsap.min.js" defer></script>
 <script src="js/ScrollTrigger.min.js" defer></script>
