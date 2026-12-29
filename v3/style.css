@@ -62,7 +62,8 @@ ul,ol{list-style:none}
 .is-loading{overflow:hidden}
 
 /* header */
-.hdr{position:fixed;inset:0 0 auto;z-index:100;height:var(--hdr);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--pad);transition:background .4s,transform .5s var(--e)}
+.hdr{position:fixed;inset:0 0 auto;z-index:100;height:var(--hdr);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--pad);transition:background .5s var(--e),color .5s var(--e),transform .5s var(--e)}
+.hdr .btn{transition:color .5s var(--e),background .5s var(--e),border-color .5s var(--e),transform .35s var(--e)}
 .hdr.is-solid{background:rgba(13,13,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .hdr.is-light{color:var(--blk)}
 .hdr.is-light.is-solid{background:rgba(236,236,233,.8)}
@@ -120,7 +121,9 @@ ul,ol{list-style:none}
 .how__bar i{display:block;height:100%;background:var(--fil);transform:scaleX(0);transform-origin:left}
 
 /* 2b outage: a layer inside the how pin */
-.out{position:absolute;inset:0;z-index:4;background:#000;clip-path:inset(var(--ot,20%) var(--or,5%) var(--ob,20%) var(--ol,40%));visibility:hidden}
+.out{position:absolute;inset:0;z-index:0;background:#000;clip-path:inset(50%);visibility:hidden}
+.how__track{position:relative;z-index:1}
+.how__ph--win{background:transparent}
 .out__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .out__img--dark{opacity:0}
 .hud__bat{font-weight:500;color:#fff}

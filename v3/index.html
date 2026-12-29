@@ -54,7 +54,7 @@
     <canvas class="hero__gl" aria-hidden="true"></canvas>
     <div class="hero__shade"></div>
   </div>
-  <p class="hud mono" aria-hidden="true"><i class="hud__dot"></i>18:00 · GRID OFF · BAT <b class="hud__bat">100</b>%</p>
+  <p class="hud mono" aria-hidden="true"><i class="hud__dot"></i>18:00 · <span class="hud__st">GRID OFF</span> · BAT <b class="hud__bat">100</b>%</p>
   <div class="hero__copy">
     <h1 id="h-hero" class="display hero__h"><span class="ln">Grid off.</span><span class="ln ln--fil">Lights on.</span></h1>
     <p class="hero__p">Home solar stations with a battery that takes over in&nbsp;20&nbsp;ms.</p>
@@ -63,7 +63,7 @@
       <a class="btn btn--ghost btn--lg" href="#visit">Book a site visit</a>
     </div>
   </div>
-  <p class="hint mono" aria-hidden="true"><span class="hint__ring"></span><span class="hint__t">Move to switch on</span></p>
+  <p class="hint mono" aria-hidden="true"><span class="hint__ring"></span><span class="hint__t">Click to switch on</span></p>
 </section>
 
 <!-- 2 · HOW IT WORKS: three panels slide sideways while you scroll down -->
@@ -73,25 +73,25 @@
     <p class="mono how__n" aria-hidden="true"><b class="how__cur">01</b> / 03 · HOW IT WORKS</p>
     <div class="how__track">
       <article class="how__s" data-i="0">
-        <figure class="how__ph"><img src="assets/catch.webp" srcset="assets/catch-m.webp 960w, assets/catch.webp 1920w" sizes="(max-width:760px) 100vw, 60vw" alt="Black solar panels on a brown metal-tile roof" loading="lazy"></figure>
+        <figure class="how__ph"><img src="assets/catch.webp" srcset="assets/catch-m.webp 960w, assets/catch.webp 1920w" sizes="(max-width:760px) 100vw, 60vw" alt="Black solar panels on a brown metal-tile roof" decoding="async"></figure>
         <h3 class="display how__w">Catch.</h3>
         <p class="how__p"><span class="mono">01</span>Panels on your roof turn daylight into power.</p>
       </article>
       <article class="how__s" data-i="1">
-        <figure class="how__ph"><img src="assets/store.webp" srcset="assets/store-m.webp 960w, assets/store.webp 1920w" sizes="(max-width:760px) 100vw, 60vw" alt="A home battery cabinet and a hybrid inverter on a utility-room wall next to a gas boiler" loading="lazy"></figure>
+        <figure class="how__ph"><img src="assets/store.webp" srcset="assets/store-m.webp 960w, assets/store.webp 1920w" sizes="(max-width:760px) 100vw, 60vw" alt="A home battery cabinet and a hybrid inverter on a utility-room wall next to a gas boiler" decoding="async"></figure>
         <h3 class="display how__w">Store.</h3>
         <p class="how__p"><span class="mono">02</span>A battery and a hybrid inverter keep it for the evening.</p>
       </article>
       <article class="how__s" data-i="2">
-        <figure class="how__ph"><img src="assets/use-lit.webp" srcset="assets/use-lit-m.webp 960w, assets/use-lit.webp 1920w" sizes="(max-width:760px) 100vw, 60vw" alt="A family at the table in a lit living room while the houses outside are dark" loading="lazy"></figure>
+        <figure class="how__ph how__ph--win" aria-hidden="true"></figure>
         <h3 class="display how__w">Use.</h3>
         <p class="how__p"><span class="mono">03</span>By day the house runs on the sun, at night on the battery.</p>
       </article>
     </div>
     <!-- the third slide's photo opens to full screen and the outage happens inside it -->
     <div class="out" aria-labelledby="h-out" role="group">
-      <img class="out__img out__img--lit" src="assets/use-lit.webp" srcset="assets/use-lit-m.webp 960w, assets/use-lit.webp 1920w" sizes="100vw" alt="The same living room stays lit during the outage" loading="lazy">
-      <img class="out__img out__img--dark" src="assets/use-dark.webp" srcset="assets/use-dark-m.webp 960w, assets/use-dark.webp 1920w" sizes="100vw" alt="" aria-hidden="true" loading="lazy">
+      <img class="out__img out__img--lit" src="assets/use-lit.webp" srcset="assets/use-lit-m.webp 960w, assets/use-lit.webp 1920w" sizes="100vw" alt="The same living room stays lit during the outage" decoding="async">
+      <img class="out__img out__img--dark" src="assets/use-dark.webp" srcset="assets/use-dark-m.webp 960w, assets/use-dark.webp 1920w" sizes="100vw" alt="" aria-hidden="true" decoding="async">
       <div class="out__cut" aria-hidden="true"></div>
       <div class="out__ui">
         <p class="mono out__clock" aria-hidden="true"><span class="out__hh">17:59</span><span class="out__state">GRID ON</span></p>
@@ -136,7 +136,7 @@
     </div>
     <ul class="kits__list" role="list">
       <li class="kit" data-r="34" data-bill="2000" data-kit="Balance">
-        <div class="kit__pic" aria-hidden="true"><span class="kit__tag">Your bill</span><img src="assets/hero-dark-m.webp" alt="" loading="lazy"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" loading="lazy"></div>
+        <div class="kit__pic" aria-hidden="true"><span class="kit__tag">Your bill</span><img src="assets/hero-dark-m.webp" alt="" decoding="async"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" decoding="async"></div>
         <div class="kit__bd">
           <h3 class="kit__n">Balance</h3>
           <p class="kit__spec mono">5 kW · 10 panels · 5–10 kWh</p>
@@ -146,7 +146,7 @@
         </div>
       </li>
       <li class="kit kit--mid" data-r="58" data-bill="4000" data-kit="Autonomy">
-        <div class="kit__pic" aria-hidden="true"><span class="kit__tag">Your bill</span><img src="assets/hero-dark-m.webp" alt="" loading="lazy"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" loading="lazy"></div>
+        <div class="kit__pic" aria-hidden="true"><span class="kit__tag">Your bill</span><img src="assets/hero-dark-m.webp" alt="" decoding="async"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" decoding="async"></div>
         <div class="kit__bd">
           <h3 class="kit__n">Autonomy</h3>
           <p class="kit__spec mono">10 kW · 20 panels · 10–15 kWh</p>
@@ -156,7 +156,7 @@
         </div>
       </li>
       <li class="kit" data-r="86" data-bill="6500" data-kit="Max">
-        <div class="kit__pic" aria-hidden="true"><span class="kit__tag">Your bill</span><img src="assets/hero-dark-m.webp" alt="" loading="lazy"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" loading="lazy"></div>
+        <div class="kit__pic" aria-hidden="true"><span class="kit__tag">Your bill</span><img src="assets/hero-dark-m.webp" alt="" decoding="async"><img class="kit__lit" src="assets/hero-lit-m.webp" alt="" decoding="async"></div>
         <div class="kit__bd">
           <h3 class="kit__n">Max</h3>
           <p class="kit__spec mono">15 kW · 30 panels · 15–20 kWh</p>
@@ -198,7 +198,7 @@
   </ul>
   <div class="trust__grid">
     <figure class="tcard tcard--svc">
-      <img src="assets/service.webp" srcset="assets/service-m.webp 960w, assets/service.webp 1920w" sizes="(max-width:760px) 100vw, 50vw" alt="A service engineer checks a hybrid inverter with a tablet" loading="lazy">
+      <img src="assets/service.webp" srcset="assets/service-m.webp 960w, assets/service.webp 1920w" sizes="(max-width:760px) 100vw, 50vw" alt="A service engineer checks a hybrid inverter with a tablet" decoding="async">
       <figcaption>
         <h3>Equipment we install</h3>
         <dl class="gear">
@@ -209,7 +209,7 @@
       </figcaption>
     </figure>
     <figure class="tcard tcard--win">
-      <img src="assets/winter.webp" srcset="assets/winter-m.webp 960w, assets/winter.webp 1920w" sizes="(max-width:760px) 100vw, 50vw" alt="Solar panels half under snow on a December roof" loading="lazy">
+      <img src="assets/winter.webp" srcset="assets/winter-m.webp 960w, assets/winter.webp 1920w" sizes="(max-width:760px) 100vw, 50vw" alt="Solar panels half under snow on a December roof" decoding="async">
       <figcaption><h3 class="display">December is quieter.</h3><p>Winter makes much less power. Judge it by the year.</p></figcaption>
     </figure>
   </div>
@@ -265,8 +265,8 @@
 <div class="flood flood--l flood--f">
 <footer class="ftr">
   <div class="ftr__stage" aria-hidden="true">
-    <img class="ftr__img" src="assets/gate-dark.webp" srcset="assets/gate-dark-m.webp 960w, assets/gate-dark.webp 1920w" sizes="100vw" alt="" loading="lazy">
-    <img class="ftr__img ftr__img--lit" src="assets/gate.webp" srcset="assets/gate-m.webp 960w, assets/gate.webp 1920w" sizes="100vw" alt="" loading="lazy">
+    <img class="ftr__img" src="assets/gate-dark.webp" srcset="assets/gate-dark-m.webp 960w, assets/gate-dark.webp 1920w" sizes="100vw" alt="" decoding="async">
+    <img class="ftr__img ftr__img--lit" src="assets/gate.webp" srcset="assets/gate-m.webp 960w, assets/gate.webp 1920w" sizes="100vw" alt="" decoding="async">
     <p class="ftr__word display">STILLON</p>
     <p class="ftr__word ftr__word--lit display">STILLON</p>
   </div>

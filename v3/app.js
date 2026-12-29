@@ -19,7 +19,7 @@
   /* ---------- smooth scroll ---------- */
   let lenis = null;
   if (!RM) {
-    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9 });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -44,14 +44,14 @@
     gsap.ticker.add(() => { c.x += (p.x - c.x) * 0.22; c.y += (p.y - c.y) * 0.22; cur.style.transform = `translate(${c.x}px,${c.y}px)`; });
     const big = (on, t) => { cur.classList.toggle('is-big', on); curT.textContent = t || ''; };
     $$('.hero, .ftr__stage').forEach((el) => {
-      el.addEventListener('pointerenter', () => big(true, 'Switch on'));
+      el.addEventListener('pointerenter', () => big(true, blob.on && el.classList.contains('hero') ? 'Switch off' : 'Switch on'));
       el.addEventListener('pointerleave', () => big(false));
     });
     document.addEventListener('pointerover', (e) => {
       const l = e.target.closest('a, button, select, input, label');
       cur.classList.toggle('is-link', !!l);
       if (l && cur.classList.contains('is-big')) big(false);
-      else if (!l && e.target.closest('.hero, .ftr__stage')) big(true, 'Switch on');
+      else if (!l && e.target.closest('.hero, .ftr__stage')) big(true, blob.on && e.target.closest('.hero') ? 'Switch off' : 'Switch on');
     });
     /* magnetic buttons */
     $$('.btn--lg, .hdr .btn').forEach((b) => {
@@ -63,11 +63,25 @@
 
   /* ---------- hero blob (WebGL2) ---------- */
   const hero = $('.hero'), canvas = $('.hero__gl');
-  const blob = { x: 0.2, y: 0.5, tx: 0.2, ty: 0.5, r: 0, tr: 0, flood: 0, zoom: 1, last: 0, auto: true, t0: performance.now(), vis: true };
+  const blob = { x: 0.2, y: 0.5, tx: 0.2, ty: 0.5, r: 0, tr: 0, flood: 0, zoom: 1, flk: 1, wr: 0, wx: 0.5, wy: 0.5, on: false, last: 0, auto: true, t0: performance.now(), vis: true };
   const markUser = (x, y) => { blob.tx = x; blob.ty = y; blob.auto = false; blob.last = performance.now(); };
   hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); markUser((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, { passive: true });
   hero.addEventListener('touchmove', (e) => { const t = e.touches[0], r = hero.getBoundingClientRect(); markUser((t.clientX - r.left) / r.width, (t.clientY - r.top) / r.height); }, { passive: true });
   new IntersectionObserver(([en]) => { blob.vis = en.isIntersecting; }).observe(hero);
+  const hudState = $('.hud__st'), hintT = $('.hint__t');
+  const tapWord = () => (FINE ? 'Click' : 'Tap');
+  hero.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;
+    const r = hero.getBoundingClientRect();
+    blob.on = !blob.on;
+    if (blob.on) { blob.wx = (e.clientX - r.left) / r.width; blob.wy = (e.clientY - r.top) / r.height; }
+    gsap.to(blob, blob.on ? { wr: 2.4, duration: 2, ease: 'power3.out' } : { wr: 0, duration: 1.1, ease: 'power3.inOut' });
+    if (blob.on) gsap.timeline().set(blob, { flk: 0.25 }).set(blob, { flk: 1 }, 0.07).set(blob, { flk: 0.45 }, 0.13).set(blob, { flk: 1 }, 0.2);   // the bulbs catch with a short flicker
+    if (hudState) hudState.textContent = blob.on ? 'LIGHTS ON' : 'GRID OFF';
+    hintT.textContent = blob.on ? tapWord() + ' to switch off' : tapWord() + ' to switch on';
+    if (cur) curT.textContent = blob.on ? 'Switch off' : 'Switch on';
+    if (document.body.classList.contains('no-gl')) gsap.to('.hero__img--lit', { '--r': blob.on ? 4000 : 0, duration: 1.4 });
+  });
 
   const batEl = $('.hud__bat'); let bat = 100, batShown = 100;
   function batTick(vel, now) {
@@ -99,7 +113,7 @@ void main(){
 }`;
     const COMP = `#version 300 es
 precision highp float; in vec2 v; out vec4 o;
-uniform sampler2D uDark, uLit, uTrail; uniform float uImgA, uScrA, uZoom, uFlood, uT; uniform vec2 uZC, uM;
+uniform sampler2D uDark, uLit, uTrail; uniform float uImgA, uScrA, uZoom, uFlood, uT, uWR, uFlk; uniform vec2 uZC, uM, uWC;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
@@ -112,9 +126,17 @@ void main(){
   float m = texture(uTrail, v).r;
   vec2 q = v*vec2(uScrA,1.)*3.2;
   float e = m + (n2(q + uT*.18) + n2(q*2.1 - uT*.12)*.5 - .75)*.32;
-  float k = max(smoothstep(.40,.56,e), uFlood);
-  float rim = smoothstep(.26,.40,e)*(1.-smoothstep(.40,.50,e))*(1.-uFlood);
-  vec3 col = mix(dark, lit*1.06, k) + vec3(1.)*rim*.38;
+  // a click flips the switch: a ring of light runs out from the click point
+  vec2 dw = v - uWC; dw.x *= uScrA;
+  float dl = length(dw) + (n2(q*1.4 + uT*.3) - .5)*.08;
+  float w = 1. - smoothstep(uWR - .10, uWR, dl);
+  float ring = smoothstep(uWR - .16, uWR - .05, dl)*(1.-smoothstep(uWR - .05, uWR, dl))*step(.001, uWR)*(1.-step(1.9, uWR));
+  float k = max(max(smoothstep(.40,.56,e), uFlood), w);
+  float rim = smoothstep(.26,.40,e)*(1.-smoothstep(.40,.50,e))*(1.-uFlood)*(1.-w) + ring;
+  k *= uFlk;
+  float lum = dot(lit, vec3(.2126,.7152,.0722));
+  vec3 glow = lit * smoothstep(.45,.85,lum) * .55;          // windows and lamps bloom a little when on
+  vec3 col = mix(dark, lit*1.06 + glow, k) + vec3(1.)*rim*.38*uFlk;
   o = vec4(col, 1.);
 }`;
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
@@ -171,7 +193,7 @@ void main(){
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tD); gl.uniform1i(pC.u.uDark, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tL); gl.uniform1i(pC.u.uLit, 1);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, d.t); gl.uniform1i(pC.u.uTrail, 2);
-      gl.uniform1f(pC.u.uImgA, imgA); gl.uniform1f(pC.u.uScrA, A); gl.uniform1f(pC.u.uZoom, blob.zoom); gl.uniform1f(pC.u.uFlood, blob.flood);
+      gl.uniform1f(pC.u.uImgA, imgA); gl.uniform1f(pC.u.uScrA, A); gl.uniform1f(pC.u.uZoom, blob.zoom); gl.uniform1f(pC.u.uFlood, blob.flood); gl.uniform1f(pC.u.uWR, blob.wr); gl.uniform1f(pC.u.uFlk, blob.flk); gl.uniform2f(pC.u.uWC, blob.wx, 1 - blob.wy);
       gl.uniform1f(pC.u.uT, now / 1000); gl.uniform2f(pC.u.uZC, 0.565, 0.55); gl.uniform2f(pC.u.uM, blob.x, 1 - blob.y);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     });
@@ -235,7 +257,7 @@ void main(){
       if (RM) { o.v = v; set(); } else gsap.to(o, { v, duration: 1.4, ease: 'expo.out', onUpdate: set, overwrite: true });
     });
   }
-  if (!FINE) $('.hint__t').textContent = 'Drag to switch on';
+  $('.hint__t').textContent = (FINE ? 'Click' : 'Tap') + ' to switch on';
 
   if (RM) { headerInit(); calcInit(); formInit(); footerInit(); return; }
   document.documentElement.classList.add('motion');
@@ -259,16 +281,20 @@ void main(){
   const dist = () => track.scrollWidth - innerWidth;
   const VH = () => innerHeight;
   const oc = $('.out__hh'), os = $('.out__state'), om = $('.out__msn');
-  // where the third photo sits once the track has arrived: the outage frame starts clipped to it
-  const ins = () => {
-    const pin = $('.how__pin').getBoundingClientRect(), p3 = $('.how__s[data-i="2"]').getBoundingClientRect(), r = ph3.getBoundingClientRect();
-    const left = r.left - p3.left, top = r.top - pin.top;
-    return `inset(${top}px ${innerWidth - left - r.width}px ${pin.height - top - r.height}px ${left}px)`;
-  };
   const D = dist() / innerHeight * 1.1, O = D + 0.55, H = O + 1.45;   // label times, in screen heights
+  const win = { p: 0 };
+  const pinEl = $('.how__pin');
+  const clipOut = () => {
+    const pin = pinEl.getBoundingClientRect(), r = ph3.getBoundingClientRect();
+    const t = r.top - pin.top, l = r.left - pin.left, b = pin.height - t - r.height, rt = pin.width - l - r.width;
+    const k = 1 - win.p;
+    out.style.visibility = l < pin.width ? 'visible' : 'hidden';
+    out.style.clipPath = `inset(${(t * k).toFixed(1)}px ${(Math.max(0, rt) * k).toFixed(1)}px ${(b * k).toFixed(1)}px ${(Math.max(0, l) * k).toFixed(1)}px round ${(4 * k).toFixed(1)}px)`;
+  };
   const scene = gsap.timeline({
     defaults: { ease: 'none' },
     onUpdate: () => {
+      clipOut();
         const t = scene.time(), sl = scene.labels;
         bar.style.transform = `scaleX(${cl(t / sl.held)})`;
         curN.textContent = '0' + (Math.min(2, Math.round(cl(t / sl.slid) * 2)) + 1);
@@ -280,8 +306,9 @@ void main(){
     scrollTrigger: { trigger: '.how', start: 'top top', end: () => '+=' + (dist() * 1.1 + VH() * (H + 1 - D)), pin: '.how__pin', scrub: 0.7, invalidateOnRefresh: true, anticipatePin: 1 }
   });
   scene.to(track, { x: () => -dist(), duration: D }, 0).addLabel('slid', D)
-    .set(out, { visibility: 'visible' }, D)
-    .fromTo(out, { clipPath: ins }, { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.55, ease: 'power2.inOut', immediateRender: false }, D)
+    .fromTo(win, { p: 0 }, { p: 1, duration: 0.55, ease: 'power2.inOut' }, D)
+    .to('.how__s[data-i="2"] .how__w, .how__s[data-i="2"] .how__p', { opacity: 0, yPercent: -30, duration: 0.3, ease: 'power2.in' }, D)
+    .fromTo('.out__clock, .out__ms', { opacity: 0 }, { opacity: 1, duration: 0.25 }, D + 0.3)
     .fromTo('.out__img--lit', { scale: 1.18 }, { scale: 1, duration: H + 1 - D }, D)
     .addLabel('open', O)
     .to('.out__cut', { opacity: 1, duration: 0.02 }, O + 0.2)
@@ -297,10 +324,10 @@ void main(){
   panels.forEach((p, i) => {
     const img = $('img', p), ph = $('.how__ph', p), w = $('.how__w', p), txt = $('.how__p', p);
     const ca = (o) => ({ trigger: p, containerAnimation: scene, scrub: true, ...o });
-    gsap.fromTo(img, { xPercent: -7 }, { xPercent: 7, ease: 'none', scrollTrigger: ca({ start: 'left right', end: 'right left' }) });
+    if (img) gsap.fromTo(img, { xPercent: -7 }, { xPercent: 7, ease: 'none', scrollTrigger: ca({ start: 'left right', end: 'right left' }) });
     gsap.fromTo(w, { xPercent: 35 }, { xPercent: -25, ease: 'none', scrollTrigger: ca({ start: 'left right', end: 'right left' }) });
     if (i > 0) {
-      gsap.fromTo(ph, { clipPath: 'inset(8% 0% 8% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out', scrollTrigger: ca({ start: 'left right', end: 'left 45%' }) });
+      if (img) gsap.fromTo(ph, { clipPath: 'inset(8% 0% 8% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out', scrollTrigger: ca({ start: 'left right', end: 'left 45%' }) });
       gsap.from(txt, { y: 60, opacity: 0, ease: 'power2.out', scrollTrigger: ca({ start: 'left 85%', end: 'left 40%' }) });
       gsap.from(w, { skewX: -14, ease: 'power2.out', scrollTrigger: ca({ start: 'left right', end: 'left 20%' }) });
     }
@@ -309,7 +336,7 @@ void main(){
   /* ---------- kits: a light sheet floods up over the lit room ---------- */
   gsap.fromTo('.kits', { clipPath: 'ellipse(30% 0% at 50% 100%)' }, { clipPath: 'ellipse(160% 150% at 50% 100%)', ease: 'none', scrollTrigger: { trigger: '.kits', start: 'top bottom', end: 'top top', scrub: true } });
   gsap.from('.kits__hd p', { x: 80, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.kits', start: 'top 60%', end: 'top top', scrub: true } });
-  gsap.from('.kit', { y: 160, rotateX: -30, opacity: 0, duration: 1.3, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.kits__list', start: 'top 88%' } });
+  gsap.from('.kit', { y: 180, rotateX: -24, opacity: 0, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.kits__list', start: 'top bottom', end: 'top 50%', scrub: 0.8 } });
   $$('.kit').forEach((k) => {
     if (FINE) k.addEventListener('pointermove', (e) => { const b = k.getBoundingClientRect(); gsap.to(k, { rotateY: ((e.clientX - b.left) / b.width - 0.5) * 8, rotateX: -((e.clientY - b.top) / b.height - 0.5) * 6, duration: 0.6, ease: 'power3' }); });
     k.addEventListener('pointerleave', () => gsap.to(k, { rotateY: 0, rotateX: 0, duration: 0.8, ease: 'expo.out' }));
@@ -317,8 +344,8 @@ void main(){
   ScrollTrigger.create({ trigger: '.kits__list', start: 'top 75%', once: true, onEnter: () => { kitsSeen = true; lightKits(); } });
 
   /* ---------- calculator inside kits: the sentence builds itself, the number grows ---------- */
-  gsap.from('.calc__sent > *', { y: 90, opacity: 0, skewY: 6, duration: 1, stagger: 0.09, ease: 'expo.out', scrollTrigger: { trigger: '.calc', start: 'top 80%' } });
-  gsap.from('.calc__range, .calc__hint', { scaleX: 0, transformOrigin: 'left', opacity: 0, duration: 1.2, ease: 'expo.inOut', scrollTrigger: { trigger: '.calc', start: 'top 75%' } });
+  gsap.from('.calc__sent > *', { y: 90, opacity: 0, skewY: 6, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.calc', start: 'top 95%', end: 'top 50%', scrub: 0.6 } });
+  gsap.from('.calc__range, .calc__hint', { scaleX: 0, transformOrigin: 'left', opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: '.calc', start: 'top 80%', end: 'top 40%', scrub: 0.6 } });
   gsap.fromTo('.calc__pay', { scale: 0.6, transformOrigin: '0 100%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.calc', start: 'top 90%', end: 'top 30%', scrub: true } });
   /* ---------- light → dark: the night floods back for trust ---------- */
   gsap.fromTo('.dark', { clipPath: 'ellipse(30% 0% at 50% 0%)' }, { clipPath: 'ellipse(170% 150% at 50% 0%)', ease: 'none', scrollTrigger: { trigger: '.dark', start: 'top bottom', end: 'top 5%', scrub: true } });
@@ -329,7 +356,7 @@ void main(){
     $$('.kits__hd h2, .visit__hd h2, .tcard h3').forEach((el, i) => {
       SplitText.create(el, {
         type: 'words', mask: 'words', autoSplit: true,
-        onSplit: (s) => gsap.from(s.words, { yPercent: 115, rotate: i % 2 ? 6 : -6, duration: 1.2, stagger: 0.06, ease: eases[i % 4], scrollTrigger: { trigger: el, start: 'top 85%' } })
+        onSplit: (s) => gsap.from(s.words, { yPercent: 115, rotate: i % 2 ? 6 : -6, stagger: 0.08, ease: eases[i % 4], scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 60%', scrub: 0.6 } })
       });
     });
     ScrollTrigger.refresh();
@@ -350,11 +377,11 @@ void main(){
     const o = { v: 0 }; b.textContent = '0';
     gsap.to(o, { v: +b.dataset.n, duration: 1.6, ease: 'power3.out', onUpdate: () => { b.textContent = Math.round(o.v); }, scrollTrigger: { trigger: '.facts', start: 'top 80%' } });
   });
-  gsap.from('.facts li', { y: 50, opacity: 0, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.facts', start: 'top 85%' } });
+  gsap.from('.facts li', { y: 70, opacity: 0, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.facts', start: 'top bottom', end: 'top 60%', scrub: 0.6 } });
   $$('.tcard').forEach((c, i, all) => {
     gsap.fromTo($('img', c), { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: c, start: 'top bottom', end: 'bottom top', scrub: true } });
-    gsap.from($('figcaption', c), { y: 80, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 60%' } });
-    if (all[i + 1] && !MOB()) gsap.to(c, { scale: 0.9, filter: 'brightness(.45)', ease: 'none', scrollTrigger: { trigger: all[i + 1], start: 'top bottom', end: 'top top+=96', scrub: true } });
+    gsap.from($('figcaption', c), { y: 120, opacity: 0, ease: 'power3.out', scrollTrigger: { trigger: c, start: 'top 80%', end: 'top 30%', scrub: 0.6 } });
+    if (all[i + 1] && !MOB()) gsap.fromTo(c, { scale: 1, filter: 'brightness(1)' }, { scale: 0.9, filter: 'brightness(0.45)', ease: 'none', scrollTrigger: { trigger: all[i + 1], start: 'top bottom', end: 'top top+=96', scrub: true } });
   });
   gsap.from('.tcard--svc', { clipPath: 'inset(20% 10% 0% 10% round 24px)', ease: 'none', scrollTrigger: { trigger: '.tcard--svc', start: 'top bottom', end: 'top 30%', scrub: true } });
   // images lean with scroll speed
@@ -363,7 +390,8 @@ void main(){
 
   /* ---------- form: shutter slices ---------- */
   gsap.to('.shutter i', { scaleY: 0, ease: 'power2.inOut', stagger: 0.1, scrollTrigger: { trigger: '.visit', start: 'top 90%', end: 'top 15%', scrub: true } });
-  gsap.from('.vform', { y: 120, rotate: 2, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.vform', start: 'top 85%' } });
+  gsap.from('.vform', { y: 160, rotate: 2, opacity: 0, ease: 'power3.out', scrollTrigger: { trigger: '.visit', start: 'top 70%', end: 'top 10%', scrub: 0.6 } });
+  gsap.from('.visit__hd p', { y: 60, opacity: 0, ease: 'power3.out', scrollTrigger: { trigger: '.visit', start: 'top 60%', end: 'top 15%', scrub: 0.6 } });
 
   /* ---------- footer: the street lights up for good ---------- */
   gsap.fromTo('.ftr', { clipPath: 'ellipse(30% 0% at 50% 0%)' }, { clipPath: 'ellipse(170% 150% at 50% 0%)', ease: 'none', scrollTrigger: { trigger: '.ftr', start: 'top bottom', end: 'top 20%', scrub: true } });
