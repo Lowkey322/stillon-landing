@@ -120,7 +120,7 @@
     ScrollTrigger.create({ trigger: '.hero', start: 'bottom top+=72', onEnter: () => solid(true), onLeaveBack: () => solid(false) });
     [['#top', '.hero'], ['#how', '.how'], ['#outage', '.out'], ['#kits', '.kits'], ['#proof', '.proof'], ['#proof', '.steps'], [null, '.visit']].forEach(([id, sel]) =>
       ScrollTrigger.create({ trigger: sel, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => s.isActive && setNav(id) }));
-    ['.out__card', '.sl', '.ftr'].forEach((sel) => ScrollTrigger.create({ trigger: sel, start: 'top top+=72', end: 'bottom top+=40', toggleClass: { targets: hdr, className: 'is-ondark' } }));
+    ['.ftr'].forEach((sel) => ScrollTrigger.create({ trigger: sel, start: 'top top+=72', end: 'bottom top+=40', toggleClass: { targets: hdr, className: 'is-ondark' } }));
     ScrollTrigger.create({ trigger: '.visit', start: 'top 70%', onEnter: () => pill.classList.add('is-off'), onLeaveBack: () => pill.classList.remove('is-off') });
   };
 
