@@ -20,20 +20,20 @@
 
 <header class="hdr">
   <a class="logo" href="#top" aria-label="StillOn, to the top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 21l9-11 9 11" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span>StillOn</span></a>
-  <p class="clock" aria-hidden="true"><span class="clock__d">WED 31 DEC</span> <i>\</i> <span class="clock__t">15:40</span> <i>\</i> <span class="clock__s">ROOF ON</span></p>
+  <p class="clock" aria-hidden="true"><span class="clock__d">WED 31 DEC</span> <i>\</i> <span class="clock__t">15:40</span></p>
   <nav class="nav" aria-label="Sections">
     <span class="nav__ink" aria-hidden="true"></span>
     <a href="#top" class="is-on">Home</a><a href="#how">How it works</a><a href="#outage">Outage</a><a href="#kits">Kits</a><a href="#proof">Proof</a>
   </nav>
   <div class="hdr__cta">
     <a class="btn btn--line" href="#calc">Calculate savings</a>
-    <a class="btn btn--ink" href="#visit">Book a visit</a>
+    <a class="btn btn--ink" href="#visit">Book a site visit</a>
   </div>
 </header>
 
 <div class="pill" aria-label="Quick actions">
-  <a class="btn btn--line" href="#calc">My savings</a>
-  <a class="btn btn--ink" href="#visit">Book a visit</a>
+  <a class="btn btn--line" href="#calc">Calculate savings</a>
+  <a class="btn btn--ink" href="#visit">Book a site visit</a>
 </div>
 
 <main id="main" tabindex="-1">
@@ -44,45 +44,46 @@
     <div class="hero__layer hero__sky"><img src="assets/hero.webp" srcset="assets/hero-m.webp 960w, assets/hero.webp 1920w" sizes="100vw" alt="A modern black barnhouse with a black solar roof under big clouds; a girl runs across the lawn"></div>
     <p class="hero__word" aria-hidden="true"><span>S</span><span>T</span><span>I</span><span>L</span><span>L</span><span>O</span><span>N</span></p>
     <div class="hero__layer hero__house" aria-hidden="true"><img src="assets/hero.webp" srcset="assets/hero-m.webp 960w, assets/hero.webp 1920w" sizes="100vw" alt=""></div>
-    <div class="hero__layer hero__storm" aria-hidden="true"><img src="assets/storm.webp" alt=""></div>
+        <canvas class="rain rain--hero" aria-hidden="true"></canvas>
+    <div class="hero__flash" aria-hidden="true"></div>
     <div class="hero__shade"></div>
 
     <div class="hero__bl">
-      <ul class="hero__links" role="list">
-        <li><a href="#how">How it works <b>↗</b></a></li>
-        <li><a href="#kits">Kits and prices <b>↗</b></a></li>
-        <li><a href="#visit">Site visit <b>↗</b></a></li>
-      </ul>
-      <h1 id="h-hero" class="hero__h">Power that stays on.<span> Even when the grid doesn’t.</span></h1>
+      <p class="hero__eye">Home solar + battery <i>·</i> 20 ms switchover</p>
+      <h1 id="h-hero" class="hero__h">Power that stays on.<span>Even when the grid doesn’t.</span></h1>
       <div class="hero__cta">
-        <a class="btn btn--white btn--lg" href="#calc">Calculate my savings</a>
+        <a class="btn btn--white btn--lg" href="#calc">Calculate savings</a>
         <a class="btn btn--glass btn--lg" href="#visit">Book a site visit</a>
       </div>
     </div>
 
-    <div class="wid wid--kw" aria-hidden="true">
-      <p class="wid__lbl"><i class="dot"></i><span class="wid__mode">Roof output</span></p>
-      <p class="wid__big"><b class="kw">4.2</b><span>kW</span></p>
-      <svg class="spark" viewBox="0 0 160 40" preserveAspectRatio="none"><path class="spark__p" d=""/></svg>
-      <p class="wid__sm">Example day · Autonomy kit</p>
-    </div>
-    <div class="wid wid--bat" aria-hidden="true">
-      <p class="wid__lbl">Battery</p>
-      <p class="wid__big"><b class="bat">86</b><span>%</span></p>
-      <p class="wid__sm wid__st">Grid on · charging</p>
-    </div>
-
-    <div class="tog" role="group" aria-label="Weather">
-      <button class="tog__b is-on" type="button" data-w="sun" aria-pressed="true">Sunny</button>
-      <button class="tog__b" type="button" data-w="storm" aria-pressed="false">Storm</button>
-      <span class="tog__ink" aria-hidden="true"></span>
-    </div>
+    <aside class="demo" aria-label="Example day">
+      <div class="demo__hd">
+        <p class="demo__t">Example day <b class="demo__h">12:00</b></p>
+        <div class="tog" role="group" aria-label="Weather">
+          <button class="tog__b is-on" type="button" data-w="sun" aria-pressed="true">Sunny</button>
+          <button class="tog__b" type="button" data-w="storm" aria-pressed="false">Storm</button>
+          <span class="tog__ink" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="demo__row" aria-hidden="true">
+        <div class="demo__c">
+          <p class="demo__lbl wid__mode">Roof output</p>
+          <p class="demo__big"><b class="kw">4.2</b><span>kW</span></p>
+        </div>
+        <div class="demo__c">
+          <p class="demo__lbl">Battery</p>
+          <p class="demo__big"><b class="bat">86</b><span>%</span></p>
+        </div>
+      </div>
+      <svg class="spark" viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden="true"><path class="spark__p" d=""/></svg>
+      <p class="demo__st"><span class="wid__st">Grid on · battery charging</span><span>Autonomy kit, 10 kW</span></p>
+    </aside>
   </div>
 </section>
 
 <!-- 2 · STATEMENT -->
 <section class="stmt" aria-labelledby="h-stmt">
-  <p class="tag">/ StillOn · 2026</p>
   <h2 id="h-stmt" class="stmt__h">Solar stations for private homes that keep the fridge, the boiler and the router running when the grid goes off.</h2>
   <div class="stmt__row">
     <p class="chip"><i class="dot dot--ink"></i>About StillOn</p>
@@ -94,19 +95,19 @@
 
 <!-- 3 · BENTO -->
 <section class="bento" aria-label="What the station does">
-  <article class="bc bc--pine">
-    <p class="bc__lbl">Night reserve <span class="bc__ic" aria-hidden="true">◐</span></p>
+  <div class="bcw"><article class="bc bc--pine">
+    <p class="bc__lbl">Battery life</p>
     <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ring__bg"/><circle cx="60" cy="60" r="52" class="ring__fg"/></svg>
-    <p class="bc__big"><b data-n="86">86</b><span>%</span></p>
-    <p class="chip chip--dark"><i class="dot"></i>Battery after an evening</p>
-  </article>
-  <article class="bc bc--photo">
+    <p class="bc__big"><b data-n="6000" data-f="1">6,000</b><span>+</span></p>
+    <p class="bc__sm">Charge cycles. LiFePO4 battery with a 10-year warranty.</p>
+  </article></div>
+  <div class="bcw"><article class="bc bc--photo">
     <img src="assets/drops.webp" alt="Rain drops on black solar glass reflecting the sky" decoding="async">
-    <p class="bc__lbl bc__lbl--w"><span class="chip chip--glass">Even after rain</span></p>
-    <p class="bc__big bc__big--w"><b class="kw2">3.1</b><span>kW</span></p>
-    <p class="bc__sm bc__sm--w">Panels keep working under clouds, just less</p>
-  </article>
-  <article class="bc bc--sage">
+    <p class="bc__lbl">After rain</p>
+    <p class="bc__big"><b data-n="25">25</b><span>yrs</span></p>
+    <p class="bc__sm">Panel output warranty. Panels still work under clouds, just less.</p>
+  </article></div>
+  <div class="bcw"><article class="bc bc--sage">
     <p class="bc__lbl">Switchover</p>
     <svg class="wave" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
       <path class="wave__grid" d="M0 45 C20 15 40 15 60 45 S100 75 120 45 S160 15 170 45"/>
@@ -115,7 +116,7 @@
     </svg>
     <p class="bc__big"><b data-n="20">20</b><span>ms</span></p>
     <p class="bc__sm">The battery takes over before a lamp can flicker.</p>
-  </article>
+  </article></div>
 </section>
 
 <!-- 4 · HOW IT WORKS: cards slide sideways -->
@@ -133,7 +134,7 @@
       </article>
       <article class="hc">
         <figure><img src="assets/store.webp" alt="A slim home battery and a hybrid inverter in a bright technical room" decoding="async"></figure>
-        <div class="hc__t"><span>02</span><h3>Store</h3><p>A battery and a hybrid inverter keep it for the evening.</p></div>
+        <div class="hc__t"><span>02</span><h3>Store</h3><p>A battery stores it. A hybrid inverter runs the house from it.</p></div>
       </article>
       <article class="hc">
         <figure><img src="assets/ev.webp" alt="An electric car charging under the solar carport next to the house" decoding="async"></figure>
@@ -155,13 +156,13 @@
       <h2 id="h-out" class="out__h">Storm at 14:00?<span> You won’t notice.</span></h2>
       <div class="sw">
         <button class="sw__b" type="button" role="switch" aria-checked="true" aria-labelledby="sw-l"><span class="sw__k"></span></button>
-        <p id="sw-l" class="sw__l">Grid power</p>
+        <p id="sw-l" class="sw__l">Grid power: <b class="sw__s">on</b></p>
       </div>
     </div>
-    <div class="out__panel" aria-live="polite">
+    <div class="out__panel wid" aria-live="polite">
       <p class="wid__lbl">Switchover</p>
       <p class="wid__big"><b class="out__ms">00</b><span>ms</span></p>
-      <p class="wid__sm out__msg">Try it: switch the grid off.</p>
+      <p class="wid__sm out__msg">Switch the grid off to see it.</p>
     </div>
     <figure class="out__mini"><img src="assets/call.webp" alt="A woman on a video call by the window while rain streaks the glass" decoding="async"><figcaption>The work call keeps going.</figcaption></figure>
   </div>
@@ -179,7 +180,7 @@
         <p class="calc__sent">
           <span>I pay</span>
           <label class="fld fld--num"><span class="sr">Monthly power bill, UAH</span><input id="c-bill" type="text" inputmode="numeric" value="2,400" autocomplete="off"></label>
-          <span>UAH a month in</span>
+          <span>UAH a month for power in</span>
           <label class="fld fld--sel"><span class="sr">Region</span><select id="c-reg"><option value="">my region</option></select></label>
         </p>
         <div class="calc__range">
@@ -189,7 +190,8 @@
       </form>
       <div class="calc__res">
         <p class="calc__big"><b class="calc__pay">8–10</b><span>years<br>to pay back</span></p>
-        <p class="calc__save">Up to <b class="calc__sv">23,800</b> UAH a year off your bills, less in winter.</p>
+        <p class="calc__kit">With <b class="calc__kn">Balance</b> · <span class="calc__ks">5 kW · 180–230k UAH</span></p>
+        <p class="calc__save">Up to <b class="calc__sv">23,800</b> UAH a year off your bills.</p>
         <p class="sr" id="calc-live" aria-live="polite"></p>
       </div>
     </div>
@@ -197,43 +199,43 @@
 
   <ol class="rows">
     <li class="row" data-bill="2000" data-kit="Balance">
-      <button class="row__hd" type="button" aria-expanded="false"><span class="row__n">01</span><span class="row__k">Up to 2,500 UAH</span><span class="row__name">Balance</span><span class="row__ar" aria-hidden="true">↗</span></button>
+      <button class="row__hd" type="button" aria-expanded="false"><span class="row__n">01</span><span class="row__k">Bill up to 2,500 UAH/mo</span><span class="row__name">Balance</span><span class="row__from">from 180k UAH · 5 kW</span><span class="row__ar" aria-hidden="true">+</span></button>
       <div class="row__bd"><div class="row__in">
         <figure class="row__ph"><img src="assets/kit-s.webp" alt="A compact single-storey barnhouse with a black solar roof" decoding="async"></figure>
         <div class="row__data">
-          <p class="row__price"><b>180–230k</b> UAH</p>
+          <p class="row__price"><b class="pn">180–230k</b> UAH</p>
           <p class="row__spec">5 kW · 10 panels · 5–10 kWh battery</p>
-          <p class="row__pay">Pays back in ~8–10 years at 2,000 UAH a month</p>
+          <p class="row__pay">~8–10 years to pay back on a 2,000 UAH bill</p>
           <a class="btn btn--ink row__btn" href="#visit">Book a site visit</a>
         </div>
       </div></div>
     </li>
     <li class="row" data-bill="4000" data-kit="Autonomy">
-      <button class="row__hd" type="button" aria-expanded="false"><span class="row__n">02</span><span class="row__k">2,500–5,000 UAH</span><span class="row__name">Autonomy</span><span class="row__ar" aria-hidden="true">↗</span></button>
+      <button class="row__hd" type="button" aria-expanded="false"><span class="row__n">02</span><span class="row__k">Bill 2,501–5,000 UAH/mo</span><span class="row__name">Autonomy</span><span class="row__from">from 380k UAH · 10 kW</span><span class="row__ar" aria-hidden="true">+</span></button>
       <div class="row__bd"><div class="row__in">
         <figure class="row__ph"><img src="assets/kit-m.webp" alt="A barnhouse with a full black solar roof" decoding="async"></figure>
         <div class="row__data">
-          <p class="row__price"><b>380–520k</b> UAH</p>
+          <p class="row__price"><b class="pn">380–520k</b> UAH</p>
           <p class="row__spec">10 kW · 20 panels · 10–15 kWh battery</p>
-          <p class="row__pay">Pays back in ~8–11 years at 4,000 UAH a month</p>
+          <p class="row__pay">~8–11 years to pay back on a 4,000 UAH bill</p>
           <a class="btn btn--ink row__btn" href="#visit">Book a site visit</a>
         </div>
       </div></div>
     </li>
     <li class="row" data-bill="6500" data-kit="Max">
-      <button class="row__hd" type="button" aria-expanded="false"><span class="row__n">03</span><span class="row__k">Over 5,000 UAH</span><span class="row__name">Max</span><span class="row__ar" aria-hidden="true">↗</span></button>
+      <button class="row__hd" type="button" aria-expanded="false"><span class="row__n">03</span><span class="row__k">Bill over 5,000 UAH/mo</span><span class="row__name">Max</span><span class="row__from">from 540k UAH · 15 kW</span><span class="row__ar" aria-hidden="true">+</span></button>
       <div class="row__bd"><div class="row__in">
         <figure class="row__ph"><img src="assets/kit-l.webp" alt="A large two-storey barnhouse with a long black solar roof and a garage wing" decoding="async"></figure>
         <div class="row__data">
-          <p class="row__price"><b>540–650k</b> UAH</p>
+          <p class="row__price"><b class="pn">540–650k</b> UAH</p>
           <p class="row__spec">15 kW · 30 panels · 15–20 kWh battery</p>
-          <p class="row__pay">Pays back in ~8–9 years at 6,500 UAH a month</p>
+          <p class="row__pay">~8–9 years to pay back on a 6,500 UAH bill</p>
           <a class="btn btn--ink row__btn" href="#visit">Book a site visit</a>
         </div>
       </div></div>
     </li>
   </ol>
-  <p class="calc__note">Estimate at 4.32 UAH/kWh and 2026 market prices, without selling surplus. Exact price after the site visit.</p>
+  <p class="calc__note">Yearly estimate at 4.32 UAH/kWh and 2026 prices, not counting power sold back to the grid. In winter you still buy some power from the grid. Exact price after the site visit.</p>
 </section>
 
 <!-- 7 · PROOF: a slider like a project card -->
@@ -244,15 +246,15 @@
       <img src="assets/crane.webp" alt="A crane lifts a solar panel to the roof, an installer guides it" decoding="async">
       <div class="sl__t">
         <p class="chip chip--glass">Guarantee</p>
-        <h3>85% or we pay.<span> If the station makes less than 85% of the engineer’s estimate in its first year, we pay the difference.</span></h3>
+        <h3>85% or we pay.<span> If in its first year the station makes less than 85% of the yearly kWh in your station design, we pay the difference.</span></h3>
       </div>
       <div class="wid wid--gear">
         <p class="wid__lbl">Equipment we install · warranty, years</p>
         <ul class="bars" role="list">
-          <li><span>LONGi Hi‑MO 6 · output</span><i style="--v:25"></i><b>25</b></li>
-          <li><span>LONGi Hi‑MO 6 · product</span><i style="--v:15"></i><b>15</b></li>
-          <li><span>Deye hybrid inverter</span><i style="--v:10"></i><b>10</b></li>
-          <li><span>Deye LiFePO4 · 6,000+ cycles</span><i style="--v:10"></i><b>10</b></li>
+          <li><span>Panels, LONGi Hi‑MO 6 · power output</span><i style="--v:25"></i><b>25</b></li>
+          <li><span>Panels · defects</span><i style="--v:15"></i><b>15</b></li>
+          <li><span>Inverter, Deye hybrid</span><i style="--v:10"></i><b>10</b></li>
+          <li><span>Battery, Deye LiFePO4 · 6,000+ cycles</span><i style="--v:10"></i><b>10</b></li>
         </ul>
       </div>
     </article>
@@ -260,20 +262,20 @@
       <img src="assets/winter.webp" alt="The barnhouse in winter, snow on part of the solar roof" decoding="async">
       <div class="sl__t">
         <p class="chip chip--glass">Honest about winter</p>
-        <h3>December is quieter.<span> Winter makes much less power. Judge it by the year.</span></h3>
+        <h3>Winter makes less.<span> Short, grey days cut the output. Judge your savings by the year.</span></h3>
       </div>
     </article>
     <article class="sl__s" aria-roledescription="slide" aria-label="3 of 3">
-      <img src="assets/dog.webp" alt="A dog leaps for a ball on the lawn in front of the house" decoding="async">
+      <img src="assets/living.webp" alt="A family cooking in the bright living room of the house" decoding="async">
       <div class="sl__t">
         <p class="chip chip--glass">After installation</p>
         <h3>3 years of free service.<span> Repairs within 10 hours. Loan papers ready for your bank.</span></h3>
       </div>
     </article>
     <div class="sl__nav">
-      <button class="sl__dot is-on" type="button" aria-label="Guarantee"><i></i></button>
-      <button class="sl__dot" type="button" aria-label="Winter"><i></i></button>
-      <button class="sl__dot" type="button" aria-label="Service"><i></i></button>
+      <button class="sl__dot is-on" type="button" aria-current="true"><span>Guarantee</span><i></i></button>
+      <button class="sl__dot" type="button"><span>Winter</span><i></i></button>
+      <button class="sl__dot" type="button"><span>Service</span><i></i></button>
     </div>
   </div>
 </section>
@@ -281,13 +283,13 @@
 <!-- 8 · STEPS -->
 <section class="steps" aria-labelledby="h-steps">
   <p class="chip"><i class="dot dot--ink"></i>From call to power</p>
-  <h2 id="h-steps" class="steps__h">Five steps,<span> two weeks on site.</span></h2>
+  <h2 id="h-steps" class="steps__h">Five steps.<span> Installed in two weeks.</span></h2>
   <ol class="st">
     <li class="st__i"><figure><img src="assets/call.webp" alt="" decoding="async"></figure><p><span>1</span>We call you back</p></li>
     <li class="st__i"><figure><img src="assets/aerial1.webp" alt="" decoding="async"></figure><p><span>2</span>Site visit and roof check</p></li>
-    <li class="st__i"><figure><img src="assets/roof.webp" alt="" decoding="async"></figure><p><span>3</span>Design and final price</p></li>
-    <li class="st__i"><figure><img src="assets/installer.webp" alt="" decoding="async"></figure><p><span>4</span>Installation</p></li>
-    <li class="st__i"><figure><img src="assets/living.webp" alt="" decoding="async"></figure><p><span>5</span>Free service, 3 years</p></li>
+    <li class="st__i"><figure><img src="assets/roof.webp" alt="" decoding="async"></figure><p><span>3</span>Station design and final price</p></li>
+    <li class="st__i"><figure><img src="assets/installer.webp" alt="" decoding="async"></figure><p><span>4</span>Installation, within 2 weeks</p></li>
+    <li class="st__i"><figure><img src="assets/living.webp" alt="" decoding="async"></figure><p><span>5</span>Free service for 3 years</p></li>
   </ol>
 </section>
 
@@ -300,14 +302,15 @@
   </div>
   <form class="vform" novalidate>
     <p class="vform__kit" hidden>Kit: <b></b></p>
-    <div class="vf"><label for="f-reg">Region</label><select id="f-reg" required aria-describedby="e-reg"><option value="">Choose your region</option></select><p class="vf__err" id="e-reg"></p></div>
-    <div class="vf"><label for="f-bill">Monthly power bill, UAH</label><input id="f-bill" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="e-bill" placeholder="2,400"><p class="vf__err" id="e-bill"></p></div>
+    <div class="vf"><label for="f-reg">Region</label><select id="f-reg" aria-describedby="e-reg"><option value="">Choose your region (optional)</option></select><p class="vf__err" id="e-reg"></p></div>
+    <div class="vf"><label for="f-bill">Monthly power bill, UAH <span>(optional)</span></label><input id="f-bill" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-bill" placeholder="2,400"><p class="vf__err" id="e-bill"></p></div>
     <div class="vf"><label for="f-tel">Phone</label><input id="f-tel" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-tel" placeholder="+380 __ ___ __ __"><p class="vf__err" id="e-tel"></p></div>
-    <button class="btn btn--ink btn--lg vform__go" type="submit">Book a site visit <b aria-hidden="true">↗</b></button>
+    <button class="btn btn--ink btn--lg vform__go" type="submit">Book a site visit <b aria-hidden="true">→</b></button>
+    <p class="vform__hint">Your phone is enough. We’ll ask the rest on the call.</p>
   </form>
   <div class="done" hidden tabindex="-1" aria-labelledby="h-done">
     <h3 id="h-done" class="done__h">Request received.</h3>
-    <p class="done__p">We will call <b class="done__tel"></b> within 10 minutes.</p>
+    <p class="done__p">We will call <b class="done__tel"></b> within 10 minutes. After 20:00 — tomorrow from 8:00.</p>
     <ol class="done__st"><li><span>1</span>We call you back</li><li><span>2</span>Site visit and roof check</li><li><span>3</span>Station design and final price</li><li><span>4</span>Installation, within 2 weeks</li><li><span>5</span>Free service for 3 years</li></ol>
   </div>
 </section>
